@@ -1,0 +1,159 @@
+{
+  "meta": {
+    "imageWebp": "tokens-sprite.webp",
+    "imagePng": "tokens-sprite.png",
+    "totalTokens": 16,
+    "sheetWidth": 900,
+    "sheetHeight": 900,
+    "tokenWidth": 225,
+    "tokenHeight": 225,
+    "columns": 4,
+    "rows": 4
+  },
+  "tokens": {
+    "apBoost": {
+      "name": "apBoost",
+      "x": 0,
+      "y": 0,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-apBoost",
+      "cssClassKebab": "token-ap-boost"
+    },
+    "apDrain": {
+      "name": "apDrain",
+      "x": 225,
+      "y": 0,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-apDrain",
+      "cssClassKebab": "token-ap-drain"
+    },
+    "attackBoost": {
+      "name": "attackBoost",
+      "x": 450,
+      "y": 0,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-attackBoost",
+      "cssClassKebab": "token-attack-boost"
+    },
+    "attackDrain": {
+      "name": "attackDrain",
+      "x": 675,
+      "y": 0,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-attackDrain",
+      "cssClassKebab": "token-attack-drain"
+    },
+    "bleed": {
+      "name": "bleed",
+      "x": 0,
+      "y": 225,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-bleed",
+      "cssClassKebab": "token-bleed"
+    },
+    "burn": {
+      "name": "burn",
+      "x": 225,
+      "y": 225,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-burn",
+      "cssClassKebab": "token-burn"
+    },
+    "confusion": {
+      "name": "confusion",
+      "x": 450,
+      "y": 225,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-confusion",
+      "cssClassKebab": "token-confusion"
+    },
+    "counter": {
+      "name": "counter",
+      "x": 675,
+      "y": 225,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-counter",
+      "cssClassKebab": "token-counter"
+    },
+    "defenseBoost": {
+      "name": "defenseBoost",
+      "x": 0,
+      "y": 450,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-defenseBoost",
+      "cssClassKebab": "token-defense-boost"
+    },
+    "defenseDrain": {
+      "name": "defenseDrain",
+      "x": 225,
+      "y": 450,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-defenseDrain",
+      "cssClassKebab": "token-defense-drain"
+    },
+    "epBoost": {
+      "name": "epBoost",
+      "x": 450,
+      "y": 450,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-epBoost",
+      "cssClassKebab": "token-ep-boost"
+    },
+    "epDrain": {
+      "name": "epDrain",
+      "x": 675,
+      "y": 450,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-epDrain",
+      "cssClassKebab": "token-ep-drain"
+    },
+    "frozen": {
+      "name": "frozen",
+      "x": 0,
+      "y": 675,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-frozen",
+      "cssClassKebab": "token-frozen"
+    },
+    "paralysis": {
+      "name": "paralysis",
+      "x": 225,
+      "y": 675,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-paralysis",
+      "cssClassKebab": "token-paralysis"
+    },
+    "poison": {
+      "name": "poison",
+      "x": 450,
+      "y": 675,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-poison",
+      "cssClassKebab": "token-poison"
+    },
+    "sleep": {
+      "name": "sleep",
+      "x": 675,
+      "y": 675,
+      "width": 225,
+      "height": 225,
+      "cssClassCamel": "token-sleep",
+      "cssClassKebab": "token-sleep"
+    }
+  }
+}

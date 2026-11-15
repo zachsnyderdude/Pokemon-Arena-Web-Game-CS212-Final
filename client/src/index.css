@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* ── Custom design tokens ─────────────────────────── */
+:root {
+  --mat-p1:   #1a1a2e;
+  --mat-p2:   #16213e;
+  --mat-border: rgba(255,255,255,0.12);
+  --gold:     #f59e0b;
+  --teal:     #06b6d4;
+  --red:      #ef4444;
+  --green:    #22c55e;
+  --card-w:   75px;
+  --card-h:   105px;
+}
+
+/* ── Smooth image rendering ───────────────────────── */
+img {
+  image-rendering: auto;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* ── Zone drop-target glow ────────────────────────── */
+.drop-zone {
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.drop-zone.active {
+  box-shadow: 0 0 0 2px var(--gold);
+  border-color: var(--gold) !important;
+}
+
+/* ── Card hover lift ──────────────────────────────── */
+.game-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.game-card:hover {
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 0 2px var(--gold);
+  z-index: 50;
+}
+.game-card.selected {
+  box-shadow: 0 0 0 3px var(--teal), 0 8px 24px rgba(0,0,0,0.5);
+  transform: translateY(-4px);
+}
+.game-card.disabled {
+  filter: brightness(0.45) grayscale(0.4);
+  pointer-events: none;
+}
+
+/* ── Token badge ──────────────────────────────────── */
+.token-badge {
+  transition: transform 0.15s;
+}
+.token-badge:hover {
+  transform: scale(1.15);
+}
+
+/* ── Scrollbar styling ────────────────────────────── */
+.custom-scrollbar::-webkit-scrollbar        { width: 4px; height: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track  { background: rgba(0,0,0,0.2); border-radius: 2px; }
+.custom-scrollbar::-webkit-scrollbar-thumb  { background: rgba(255,255,255,0.25); border-radius: 2px; }
+
+/* ── Status ring colours ──────────────────────────── */
+.status-bleed     { --tw-ring-color: #dc2626; }
+.status-burn      { --tw-ring-color: #f97316; }
+.status-paralysis { --tw-ring-color: #ca8a04; }
+.status-frozen    { --tw-ring-color: #0ea5e9; }
+.status-poison    { --tw-ring-color: #a855f7; }
+.status-confusion { --tw-ring-color: #ec4899; }
+.status-sleep     { --tw-ring-color: #6366f1; }
+
+/* ── Dial styling ─────────────────────────────────── */
+.dial-track {
+  background: conic-gradient(
+    var(--gold) calc(var(--pct, 0) * 1%),
+    rgba(255,255,255,0.1) 0
+  );
+}
