@@ -1,2 +1,30 @@
+# Dependencies and lockfiles (huge token burners)
 node_modules/
-.npm/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build outputs and caches
+dist/
+build/
+.vite/
+.cache/
+
+# High-res game images, audio, and video
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.svg
+*.mp3
+*.wav
+*.ogg
+*.mp4
+
+# Old code snapshots and logs
+codebase_snapshot.txt
+*.log
+.DS_Store
+.env
+.env.local
