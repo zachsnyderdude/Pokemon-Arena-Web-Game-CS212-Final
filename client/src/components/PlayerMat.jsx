@@ -1,318 +1,324 @@
 /**
  * PlayerMat.jsx
  *
- * Renders the full player mat by displaying the mat image at full size and
- * overlaying interactive elements (cards, dials, tokens) precisely on top of
- * the zones that are printed on the mat image itself.
+ * Draws one player's mat. The mat artwork is shown COMPLETELY (never cropped)
+ * and every game piece is positioned on top of the zone that is printed on the
+ * artwork itself:
  *
- * The mat image is 16:9 landscape. All positions are expressed as percentages
- * of the mat's rendered width/height so they scale correctly at any size.
+ *   • attack cards   → the four "Attack Card" outlines
+ *   • defense cards  → the two "Defense Card" outlines
+ *   • deck / discard → the "Deck" and "Discard Pile" outlines
+ *   • EP / AP dials  → sitting on the rectangular "Energy Points & Ability
+ *                      Points" box (no circle, like dials resting on a table)
+ *   • stat / level   → a ring marker sits on the printed number for the
+ *                      current value in the Stats panel
  *
- * Mat zone layout (measured from the mat artwork):
- * ┌──────────────────────────────────────────────────────────────────┐
- * │ Passive │        [ATK1] [ATK2] [ATK3] [ATK4]         │  Stats   │
- * │  box    │                                             │  panel   │
- * ├─────────┼──────────────────────────────────────────────┤         │
- * │ EP/AP   │  [DEF1]  [DEF2]       [DECK]   [DISCARD]   │          │
- * │  area   │                                             │          │
- * └─────────┴──────────────────────────────────────────────┴─────────┘
+ * There is no visible overlay: empty zones are fully transparent. They only
+ * carry hover info tips (and a soft highlight when a card can be placed there).
  *
- * Approximate positions (% of mat image, 1456×816 natural):
- *   Attack slots:  top ~8%, left starts ~16%, each slot ~167px wide / 193px tall
- *   Defense slots: top ~52%, left ~31% and ~47%, each ~167px wide / 213px tall
- *   EP/AP zone:    top ~52%, left ~0%, width ~30%, height ~48%
- *   Deck:          top ~52%, left ~63%, width ~15%, height ~44%
- *   Discard:       top ~52%, left ~79%, width ~20%, height ~44%
+ * All coordinates are in the artwork's own 1536 × 864 space and are converted
+ * to percentages, so everything scales with the mat. All four mats share the
+ * same template, so one set of coordinates works for every Pokémon.
  *
  * Props
  * ─────
- * pokemonId       {string}   'charizard'|'gengar'|'pikachu'|'umbreon'
- * playerLabel     {string}   "You" | "Opponent"
- * flipped         {boolean}  true for the opponent mat (rotated 180°)
- * playerState     {object}   {hp, maxHp, ep, ap, level, stats,
- *                              mat:{attackMoves,defenseMoves}, hand,
- *                              deck:{count}, discard, statusEffects, tokens}
- * selectedCardId  {string}   currently selected card id
- * onCardClick     {fn}       (card) => void
- * onMatCardClick  {fn}       (card, 'attack'|'defense') => void
- * phase           {string}   current game phase
- * isActive        {boolean}  true when it is this player's turn
+ * pokemonId       'charizard' | 'gengar' | 'pikachu' | 'umbreon'
+ * playerLabel     "You" | "Opponent"
+ * flipped         true for the opponent mat (turned 180° to face the player)
+ * playerState     { hp, maxHp, ep, ap, level, stats, mat:{attackMoves,defenseMoves},
+ *                   discard, deckCount, statusEffects, tokens }
+ * isActive        true while it is this player's turn
+ * canDraw         true when clicking the deck would draw a card right now
+ * onDeckClick     () => void
+ * placeZone       'attack' | 'defense' | null — zone the selected hand card may go to
+ * onSlotClick     (zone, index) => void — empty slot clicked while placeZone matches
+ * onMatCardClick  (card, zone) => void
+ * onHover         (card|null) => void — drives the big card preview
  */
-import { useState } from 'react'
-import Card        from './Card'
-import TokenBadge  from './TokenBadge'
-import CardTooltip from './CardTooltip'
-import Tooltip     from './Tooltip'
+import Card         from './Card'
+import TokenBadge   from './TokenBadge'
+import Tooltip      from './Tooltip'
+import ResourceDial from './ResourceDial'
 
-/* ─── Pokémon metadata ───────────────────────────────────────────── */
-const POKEMON_DISPLAY = {
-  charizard: { label: 'Charizard', colour: '#f97316', passive: 'Blaze',
-    passiveDesc: 'When at or below ¼ HP, all Fire Type moves deal +2 damage.' },
-  gengar:    { label: 'Gengar',    colour: '#a855f7', passive: 'Cursed Body',
-    passiveDesc: 'When an opponent attacks Gengar, they cannot use the same attack two turns in a row.' },
-  pikachu:   { label: 'Pikachu',   colour: '#eab308', passive: 'Lightning Rod',
-    passiveDesc: 'Using 3 Electric moves in a row raises Sp. Atk by 4 for the 4th attack.' },
-  umbreon:   { label: 'Umbreon',   colour: '#475569', passive: 'Synchronize',
-    passiveDesc: "If Umbreon is inflicted with a status effect, the opponent receives the same effect unless they pay 3 EP." },
+/* ─── Mat geometry (artwork pixels) ───────────────────────────────── */
+const MAT_W = 1536
+const MAT_H = 864
+
+const box = ([x, y, w, h]) => ({
+  position: 'absolute',
+  left:   `${(x / MAT_W) * 100}%`,
+  top:    `${(y / MAT_H) * 100}%`,
+  width:  `${(w / MAT_W) * 100}%`,
+  height: `${(h / MAT_H) * 100}%`,
+})
+
+const ZONES = {
+  attack:  [[268, 192, 219, 313], [540, 192, 218, 313], [783, 192, 219, 313], [1053, 192, 219, 313]],
+  defense: [[538, 528, 220, 313], [783, 528, 220, 313]],
+  deck:    [1053, 528, 219, 313],
+  discard: [1288, 528, 219, 313],
+  points:  [68, 528, 419, 280],   // "Energy Points & Ability Points" rectangle
+  passive: [22, 32, 218, 447],
+  type:    [1040, 15, 245, 105],
+  hp:      [545, 136, 446, 36],   // free strip between the title and the attack row
+  tokens:  [272, 28, 256, 150],   // free area left of the title
+  levels:  [1310, 365, 205, 150],
 }
 
-/* ─── Status effect details ──────────────────────────────────────── */
+/* Printed number positions inside the Stats panel */
+const STAT_ROWS = [
+  { key: 'attack',         label: 'Attack',  y: 125,
+    info: 'Adds bonus damage to Attack moves. Checked against the opponent\u2019s Defense stat.' },
+  { key: 'specialAttack',  label: 'Sp Atk',  y: 198,
+    info: 'Adds bonus damage to Special Attack moves. Checked against the opponent\u2019s Special Defense stat.' },
+  { key: 'defense',        label: 'Defense', y: 271,
+    info: 'Adds to the damage blocked from incoming Attack moves, even if the opponent has no Attack stat.' },
+  { key: 'specialDefense', label: 'Sp Def',  y: 344,
+    info: 'Adds to the damage blocked from incoming Special Attack moves.' },
+]
+const statX  = (v) => 1324 + 30 * v
+const levelXY = (l) => (l <= 4 ? { x: 1336 + 39 * l, y: 430 } : { x: 1355 + 39 * (l - 5), y: 481 })
+
+const thresholdBonus = (v) => (v <= 1 ? 0 : v <= 3 ? 1 : v <= 5 ? 2 : 4)
+
+/* ─── Pokémon metadata (text copied from the rulebook) ─────────────── */
+const POKEMON_DISPLAY = {
+  charizard: {
+    label: 'Charizard', colour: '#f97316', typing: 'Fire / Flying',
+    deckTypes: 'Fire, Flying, Dragon',
+    passive: 'Blaze',
+    passiveDesc: 'When at or below 1/4 of Charizard\u2019s health, all Fire Type moves used deal an extra 2 damage.',
+  },
+  gengar: {
+    label: 'Gengar', colour: '#a855f7', typing: 'Ghost / Poison',
+    deckTypes: 'Ghost, Poison, Dark',
+    passive: 'Cursed Body',
+    passiveDesc: 'When an opponent attacks Gengar, they cannot use the same attack move two turns in a row.',
+  },
+  pikachu: {
+    label: 'Pikachu', colour: '#eab308', typing: 'Electric',
+    deckTypes: 'Electric, Steel, Fairy, Psychic',
+    passive: 'Lightning Rod',
+    passiveDesc: 'When Pikachu uses 3 Electric Type moves in a row, its Special Attack increases by 4 points for its 4th attack.',
+  },
+  umbreon: {
+    label: 'Umbreon', colour: '#94a3b8', typing: 'Dark',
+    deckTypes: 'Dark',
+    passive: 'Synchronize',
+    passiveDesc: 'If Umbreon is inflicted with a status effect, the opponent who inflicted it receives the same effect unless they pay 3 EP.',
+  },
+}
+
+/* ─── Status effects & tokens (text copied from the rulebook) ──────── */
 const STATUS_DETAILS = {
-  bleed:     { emoji: '🩸', label: 'Bleed',     desc: 'Take 1 damage during upkeep (stacks up to 3).' },
-  burn:      { emoji: '🔥', label: 'Burn',       desc: 'Take 1 damage during upkeep; cannot use Stat bonuses.' },
-  paralysis: { emoji: '⚡', label: 'Paralysis',  desc: 'Must spend 1 extra AP to use attack or defense moves.' },
-  frozen:    { emoji: '❄️', label: 'Frozen',     desc: 'Cannot receive Boost Token effects; gain 1 less EP.' },
-  poison:    { emoji: '☠️', label: 'Poison',     desc: 'Take 1 damage during upkeep; cannot gain HP.' },
-  confusion: { emoji: '😵', label: 'Confusion',  desc: 'Cannot use the same move twice in a row.' },
-  sleep:     { emoji: '💤', label: 'Sleep',      desc: 'Attacks cannot benefit from Typing advantages.' },
+  bleed:     { label: 'Bleed',     desc: 'Take 1 damage during upkeep. If already bleeding, take 1 additional damage (stacks up to 3).' },
+  burn:      { label: 'Burn',      desc: 'Take 1 damage during upkeep, and cannot use bonuses from Stats.' },
+  paralysis: { label: 'Paralysis', desc: 'Must spend 1 additional AP to use attack and defense moves.' },
+  frozen:    { label: 'Frozen',    desc: 'Does not receive effects from Boost Tokens and gains 1 less EP.' },
+  poison:    { label: 'Poison',    desc: 'Take 1 damage during upkeep, and cannot gain HP.' },
+  confusion: { label: 'Confusion', desc: 'Cannot use the same move twice in a row.' },
+  sleep:     { label: 'Sleep',     desc: 'Attacks cannot benefit from Typing advantages.' },
 }
 
 const TOKEN_DETAILS = {
-  attackBoost:   { label: 'Attack Boost',    desc: 'Next attack deals +1 damage, then discard.' },
-  attackDrain:   { label: 'Attack Drain',    desc: 'Next attack deals -1 damage, then discard.' },
-  defenseBoost:  { label: 'Defense Boost',   desc: 'Next defense blocks +1 damage, then discard.' },
-  defenseDrain:  { label: 'Defense Drain',   desc: 'Next defense blocks -1 damage, then discard.' },
-  epBoost:       { label: 'EP Boost',        desc: 'Gain +2 EP during next upkeep, then discard.' },
-  epDrain:       { label: 'EP Drain',        desc: 'Gain -1 EP during next upkeep, then discard.' },
-  apBoost:       { label: 'AP Boost',        desc: 'Gain +2 AP during next upkeep, then discard.' },
-  apDrain:       { label: 'AP Drain',        desc: 'Gain -1 AP during next upkeep, then discard.' },
+  attackBoost:  { label: 'Attack Boost',  desc: 'Next attack deals 1 additional damage, then discard.' },
+  attackDrain:  { label: 'Attack Drain',  desc: 'Next attack deals 1 less damage, then discard.' },
+  defenseBoost: { label: 'Defense Boost', desc: 'Next defense blocks 1 additional damage, then discard.' },
+  defenseDrain: { label: 'Defense Drain', desc: 'Next defense blocks 1 less damage, then discard.' },
+  epBoost:      { label: 'EP Boost',      desc: 'Gain 2 additional EP during next upkeep, then discard.' },
+  epDrain:      { label: 'EP Drain',      desc: 'Gain 1 less EP during next upkeep, then discard.' },
+  apBoost:      { label: 'AP Boost',      desc: 'Gain 2 additional AP during next upkeep, then discard.' },
+  apDrain:      { label: 'AP Drain',      desc: 'Gain 1 less AP during next upkeep, then discard.' },
 }
 
-const STATUS_ICONS = Object.keys(STATUS_DETAILS)
+const STATUS_IDS = Object.keys(STATUS_DETAILS)
 
-/* ─── HP Bar ─────────────────────────────────────────────────────── */
-function HpBar({ hp, maxHp }) {
-  const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100))
-  const colour = pct > 50 ? '#22c55e' : pct > 25 ? '#f59e0b' : '#ef4444'
-  const tipContent = (
-    <div>
-      <div className="font-bold text-white mb-0.5">HP</div>
-      <div style={{ color: colour }}>{hp} / {maxHp} HP</div>
-      <div className="text-white/50 text-[10px] mt-1">
-        Max HP = Starting HP (20) + up to 10 from level-ups (cap 30)
-      </div>
-    </div>
-  )
+/* Small helper: title + body text inside a tooltip */
+function Tip({ title, children, colour }) {
   return (
-    <Tooltip content={tipContent} side="top">
-      <div className="w-full">
-        <div className="flex justify-between text-[10px] font-bold mb-0.5">
-          <span className="text-white/70">HP</span>
-          <span style={{ color: colour }}>{hp} / {maxHp}</span>
-        </div>
-        <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{ width: `${pct}%`, background: colour }}
-          />
-        </div>
-      </div>
-    </Tooltip>
+    <div>
+      <div className="font-bold mb-0.5" style={{ color: colour ?? '#fff' }}>{title}</div>
+      <div className="text-white/60 text-[10px] leading-snug">{children}</div>
+    </div>
   )
 }
 
-/* ─── Stat row (displayed in the stats panel area) ───────────────── */
-function StatRow({ label, value, max = 6 }) {
-  const thresholdBonus = value <= 1 ? 0 : value <= 3 ? 1 : value <= 5 ? 2 : 4
-  const tipContent = (
-    <div>
-      <div className="font-bold text-white mb-1">{label} — {value} / {max}</div>
-      <div className="text-white/60 text-[10px] leading-snug">
-        Current bonus: <span className="text-green-300 font-bold">+{thresholdBonus}</span>
-        <br/>0–1: +0 · 2–3: +1 · 4–5: +2 · 6: +4
-      </div>
-    </div>
-  )
+/* ─── Ring that sits on a printed number in the Stats panel ───────── */
+function Marker({ x, y, d, colour }) {
   return (
-    <Tooltip content={tipContent} side="left">
-      <div className="flex items-center gap-1 cursor-default">
-        <span className="text-[8px] text-white/50 w-10 shrink-0">{label}</span>
-        <div className="flex gap-0.5">
-          {Array.from({ length: max + 1 }).map((_, i) => (
-            <div
-              key={i}
-              className={`w-2.5 h-2.5 rounded-sm border ${
-                i <= value
-                  ? 'bg-yellow-400 border-yellow-300'
-                  : 'bg-white/10 border-white/20'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-    </Tooltip>
-  )
-}
-
-/* ─── Dial component (sits on top of the EP/AP rectangle zone) ───── */
-function ResourceDial({ pokemonId, type, value, max = 20, label }) {
-  const dialSrc = `/assets/optimized/dials/${pokemonId}s${type === 'ep' ? 'Ep' : 'Ap'}Dial.webp`
-  const colour  = type === 'ep' ? '#f59e0b' : '#06b6d4'
-  const fullLabel = type === 'ep' ? 'Energy Points (EP)' : 'Ability Points (AP)'
-
-  const tipContent = (
-    <div>
-      <div className="font-bold text-white mb-1">{fullLabel}: {value}</div>
-      {type === 'ep' ? (
-        <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
-          <li>• Place a move: costs <b>2 EP</b></li>
-          <li>• Draw extra card: costs <b>3 EP</b></li>
-          <li>• Refine (see top 3): costs <b>5 EP</b></li>
-          <li>• Exchange: up to 5 pts/turn (EP↔AP)</li>
-          <li>• Upkeep gain: <b>+3 EP</b> per turn</li>
-        </ul>
-      ) : (
-        <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
-          <li>• Perform attacks: costs listed AP</li>
-          <li>• Use defense moves: costs listed AP</li>
-          <li>• Exchange: up to 5 pts/turn (EP↔AP)</li>
-          <li>• Upkeep gain: <b>+2 AP</b> per turn</li>
-          <li>• Placing a move grants <b>+1 AP</b></li>
-        </ul>
-      )}
-    </div>
-  )
-
-  return (
-    <Tooltip content={tipContent} side="right">
-      <div className="flex flex-col items-center gap-0.5 cursor-default">
-        <div
-          className="relative rounded-full overflow-hidden shadow-lg border-2 border-white/20"
-          style={{ width: 54, height: 54 }}
-        >
-          <img
-            src={dialSrc}
-            alt={label}
-            className="w-full h-full object-cover"
-          />
-          {/* Value overlay */}
-          <div
-            className="absolute inset-0 flex items-end justify-center pb-1"
-            style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.75) 40%, transparent)' }}
-          >
-            <span
-              className="font-black text-lg leading-none drop-shadow-lg"
-              style={{ color: colour }}
-            >
-              {value}
-            </span>
-          </div>
-        </div>
-        <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: colour }}>
-          {type.toUpperCase()}
-        </span>
-      </div>
-    </Tooltip>
-  )
-}
-
-/* ─── Single mat slot — transparent overlay over the mat image zone ─ */
-function MatSlot({ card, onClick, onHover, label, zoneType, slotIndex }) {
-  const isEmpty = !card
-
-  const emptyTip = (
-    <div>
-      <div className="font-bold text-white mb-0.5">{label}</div>
-      <div className="text-white/50 text-[10px] leading-snug">
-        {zoneType === 'attack'
-          ? 'Place an attack or special attack move here.\nCosts 2 EP. You can hold up to 4 attack moves.'
-          : 'Place a defense or special defense move here.\nCosts 2 EP. You can hold up to 2 defense moves.'}
-      </div>
-    </div>
-  )
-
-  if (isEmpty) {
-    return (
-      <Tooltip content={emptyTip} side="top">
-        <div
-          className="
-            rounded-md border border-dashed border-white/20
-            hover:border-white/50 hover:bg-white/5
-            transition-all duration-150 cursor-default
-          "
-          style={{ width: '100%', height: '100%' }}
-        />
-      </Tooltip>
-    )
-  }
-
-  return (
-    <Card
-      cardData={card}
-      size="md"
-      onClick={() => onClick?.(card)}
-      onHover={onHover}
-      className="w-full h-full"
+    <div
+      className="pointer-events-none"
+      style={{
+        position: 'absolute',
+        left: `${(x / MAT_W) * 100}%`,
+        top:  `${(y / MAT_H) * 100}%`,
+        width: `${(d / MAT_W) * 100}%`,
+        aspectRatio: '1 / 1',
+        transform: 'translate(-50%, -50%)',
+        borderRadius: '50%',
+        border: `0.28cqw solid ${colour}`,
+        background: 'rgba(255,255,255,0.18)',
+        boxShadow: `0 0 0.9cqw ${colour}`,
+        transition: 'left 0.3s, top 0.3s',
+      }}
     />
   )
 }
 
-/* ─── Deck pile ──────────────────────────────────────────────────── */
-function DeckPile({ count, pokemonId }) {
-  const deckTip = (
+/* ─── HP strip (the mat has no printed HP spot, so it gets a slim strip) ─ */
+function HpStrip({ hp, maxHp, colour, label }) {
+  const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100))
+  const bar = pct > 50 ? '#22c55e' : pct > 25 ? '#f59e0b' : '#ef4444'
+  const tip = (
     <div>
-      <div className="font-bold text-white mb-1">Deck — {count} cards remaining</div>
+      <div className="font-bold text-white mb-0.5">HP: {hp} / {maxHp}</div>
       <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
-        <li>• Draw 1 card at the start of each turn (Upkeep)</li>
-        <li>• Draw an extra card for <b>3 EP</b></li>
-        <li>• Refine: look at top 3, keep 1 for <b>5 EP</b></li>
-        <li>• When empty, discard pile is reshuffled</li>
+        <li>• Starting HP is 20</li>
+        <li>• Max HP is Starting HP + 10 (default cap of 30)</li>
+        <li>• Level up heals 3 HP (cannot exceed the cap)</li>
+        <li>• Reduce the opponent to 0 HP to win</li>
       </ul>
     </div>
   )
   return (
-    <Tooltip content={deckTip} side="top">
+    <Tooltip content={tip} side="bottom">
       <div
-        className="relative rounded-md overflow-hidden border border-white/20 shadow-md cursor-pointer hover:border-amber-400/60 transition-colors w-full h-full"
-        title={`${count} cards in deck`}
+        style={{
+          ...box(ZONES.hp),
+          display: 'flex', alignItems: 'center', gap: '1cqw', padding: '0 1.2cqw',
+          borderRadius: 999, background: 'rgba(0,0,0,0.65)', border: `1px solid ${colour}`,
+          fontSize: '1.3cqw', fontWeight: 800, color: '#fff', cursor: 'default',
+        }}
       >
-        <img
-          src="/assets/optimized/itemCards/pokemonCardBack.webp"
-          alt="Deck"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-          <span className="text-white font-black text-xl drop-shadow">{count}</span>
+        <span style={{ color: colour, letterSpacing: '0.08em' }}>{label.toUpperCase()}</span>
+        <div style={{ flex: 1, height: '45%', borderRadius: 999, background: 'rgba(255,255,255,0.15)', overflow: 'hidden' }}>
+          <div style={{ width: `${pct}%`, height: '100%', background: bar, transition: 'width 0.5s' }} />
         </div>
+        <span style={{ color: bar }}>HP {hp}/{maxHp}</span>
       </div>
     </Tooltip>
   )
 }
 
-/* ─── Discard pile ───────────────────────────────────────────────── */
-function DiscardPile({ cards, onHover }) {
-  const top = cards[cards.length - 1] ?? null
-  const discardTip = (
+/* ─── One card slot (attack or defense) ───────────────────────────── */
+function MatSlot({ rect, card, zone, index, canPlace, onCardClick, onEmptyClick, onHover }) {
+  const style = box(rect)
+
+  if (card) {
+    return (
+      <div style={style}>
+        <Card cardData={card} size="fill" onClick={onCardClick} onHover={onHover} />
+      </div>
+    )
+  }
+
+  const name = zone === 'attack' ? `Attack Card ${index + 1}` : `Defense Card ${index + 1}`
+  const tip = (
+    <Tip title={name}>
+      {zone === 'attack'
+        ? 'Place an Attack or Special Attack move here. A mat holds up to 4 attack moves. Placing a move costs 2 EP and grants 1 AP (1 new move per turn).'
+        : 'Place a Defense or Special Defense move here. A mat holds up to 2 defense moves. Placing a move costs 2 EP and grants 1 AP (1 new move per turn).'}
+    </Tip>
+  )
+
+  return (
+    <Tooltip content={tip} side="top">
+      <div
+        onClick={canPlace ? onEmptyClick : undefined}
+        className={canPlace ? 'cursor-pointer animate-pulse' : ''}
+        style={{
+          ...style,
+          borderRadius: '8%',
+          boxShadow: canPlace ? 'inset 0 0 0 0.3cqw rgba(255,255,255,0.8)' : 'none',
+          background: canPlace ? 'rgba(255,255,255,0.12)' : 'transparent',
+        }}
+      />
+    </Tooltip>
+  )
+}
+
+/* ─── Deck (draw pile) ────────────────────────────────────────────── */
+function DeckPile({ count, canDraw, onClick }) {
+  const tip = (
     <div>
-      <div className="font-bold text-white mb-1">Discard Pile — {cards.length} cards</div>
+      <div className="font-bold text-white mb-1">Deck: {count} cards</div>
       <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
-        <li>• Cards placed face-up after use or sell</li>
-        <li>• Selling a hand card gives <b>1 EP + 1 AP</b></li>
-        <li>• Mat cards can only be discarded (not sold)</li>
-        <li>• Reshuffled when deck runs out</li>
+        <li>• Draw 1 card during your Upkeep</li>
+        <li>• Draw an extra card for <b>3 EP</b> (Main Phase)</li>
+        <li>• Refine: look at the top 3, keep 1, put the other 2 on the bottom (<b>5 EP</b>)</li>
+        <li>• When empty, the discard pile is reshuffled into a new deck</li>
+        {canDraw && <li className="text-yellow-300 font-bold">Click to draw a card now</li>}
       </ul>
     </div>
   )
   return (
-    <Tooltip content={discardTip} side="top">
+    <Tooltip content={tip} side="top">
       <div
-        className="relative rounded-md overflow-hidden border border-white/20 shadow-md w-full h-full"
+        onClick={canDraw ? onClick : undefined}
+        className={canDraw ? 'cursor-pointer' : ''}
+        style={{ ...box(ZONES.deck), borderRadius: '8%', boxShadow: canDraw ? '0 0 0 0.35cqw #facc15, 0 0 1.5cqw #facc15' : 'none' }}
+      >
+        {count > 0 && [2, 1, 0].map(layer => (
+          <img
+            key={layer}
+            src="/assets/optimized/itemCards/pokemonCardBack.webp"
+            alt={layer === 0 ? 'Deck' : ''}
+            draggable={false}
+            className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+            style={{
+              transform: `translate(${layer * 0.25}cqw, ${layer * -0.25}cqw)`,
+              filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.5))',
+            }}
+          />
+        ))}
+        {count > 0 && (
+          <div
+            className="absolute left-1/2 bottom-[6%] -translate-x-1/2 rounded-full bg-black/75 text-white font-black px-[6%] leading-tight pointer-events-none"
+            style={{ fontSize: '2.2cqw' }}
+          >
+            {count}
+          </div>
+        )}
+      </div>
+    </Tooltip>
+  )
+}
+
+/* ─── Discard pile ────────────────────────────────────────────────── */
+function DiscardPile({ cards, onHover }) {
+  const top = cards[cards.length - 1] ?? null
+  const tip = (
+    <div>
+      <div className="font-bold text-white mb-1">Discard Pile: {cards.length} cards</div>
+      <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
+        <li>• Discarded and sold cards go here face up</li>
+        <li>• A card in hand can be sold for <b>1 EP and 1 AP</b></li>
+        <li>• Cards on the mat cannot be sold, only discarded</li>
+        <li>• Reshuffled into the deck when the deck runs out</li>
+      </ul>
+    </div>
+  )
+  return (
+    <Tooltip content={tip} side="top">
+      <div
+        style={box(ZONES.discard)}
         onMouseEnter={() => top && onHover?.(top)}
         onMouseLeave={() => onHover?.(null)}
       >
-        {top ? (
+        {top && (
           <img
             src={top.imagePath}
             alt={top.name}
-            className="w-full h-full object-cover"
+            draggable={false}
+            className="absolute inset-0 w-full h-full object-contain"
+            style={{ filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.5))' }}
           />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-white/5 border border-dashed border-white/15 rounded-md">
-            <span className="text-white/20 text-[9px] italic">Empty</span>
-          </div>
         )}
         {cards.length > 1 && (
-          <div className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-bold px-1 rounded">
+          <div
+            className="absolute right-[4%] bottom-[4%] rounded bg-black/75 text-white font-bold px-[5%] leading-tight pointer-events-none"
+            style={{ fontSize: '1.6cqw' }}
+          >
             ×{cards.length}
           </div>
         )}
@@ -322,351 +328,221 @@ function DiscardPile({ cards, onHover }) {
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   Main PlayerMat component
+   Main component
    ══════════════════════════════════════════════════════════════════ */
 export default function PlayerMat({
-  pokemonId     = 'charizard',
-  playerLabel   = 'You',
-  flipped       = false,
-  playerState   = {},
-  selectedCardId,
-  onCardClick,
+  pokemonId   = 'charizard',
+  playerLabel = 'You',
+  flipped     = false,
+  playerState = {},
+  isActive    = false,
+  canDraw     = false,
+  onDeckClick,
+  placeZone   = null,
+  onSlotClick,
   onMatCardClick,
-  phase,
-  isActive      = false,
+  onHover,
 }) {
-  const [hoveredCard, setHoveredCard] = useState(null)
-
   const info = POKEMON_DISPLAY[pokemonId] ?? POKEMON_DISPLAY.charizard
 
   const {
-    hp       = 20,
-    maxHp    = 20,
-    ep       = 5,
-    ap       = 5,
-    level    = 0,
-    stats    = { attack: 0, specialAttack: 0, defense: 0, specialDefense: 0 },
-    mat      = { attackMoves: [], defenseMoves: [] },
-    hand     = [],
-    deck     = { count: 0 },
-    discard  = [],
-    statusEffects = {},
-    tokens   = {},
+    hp = 20, maxHp = 30, ep = 5, ap = 5, level = 0,
+    stats = {}, mat = {}, discard = [], deckCount = 0,
+    statusEffects = {}, tokens = {},
   } = playerState
 
   const statusObj = statusEffects instanceof Map
     ? Object.fromEntries(statusEffects)
     : (statusEffects ?? {})
+  const activeStatuses = STATUS_IDS.filter(s => statusObj[s] > 0)
+  const activeTokens   = Object.entries(tokens ?? {}).filter(([, n]) => n > 0)
 
-  const activeStatuses = STATUS_ICONS.filter(s => statusObj[s] > 0)
-
-  // Always render exactly 4 attack slots + 2 defense slots
   const attackSlots  = Array.from({ length: 4 }, (_, i) => mat.attackMoves?.[i]  ?? null)
   const defenseSlots = Array.from({ length: 2 }, (_, i) => mat.defenseMoves?.[i] ?? null)
 
-  const matImage = `/assets/optimized/mats/${pokemonId}sMat.webp`
-
-  // Passive tooltip
-  const passiveTip = (
-    <div>
-      <div className="font-bold text-white mb-1">{info.passive} (Passive)</div>
-      <div className="text-white/60 text-[10px] leading-snug">{info.passiveDesc}</div>
-    </div>
-  )
-
-  // Level tooltip
-  const levelTip = (
-    <div>
-      <div className="font-bold text-white mb-1">Level {level} / 8</div>
-      <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
-        <li>• Cost to level: spend EP + 5 AP</li>
-        <li>• Level up heals <b>3 HP</b></li>
-        <li>• Lvl 1–4: gain <b>2 stat pts</b> per level</li>
-        <li>• Lvl 5–8: gain <b>1 stat pt</b> per level</li>
-        <li>• Max total stat pts: 12 · Each stat cap: 6</li>
-      </ul>
-    </div>
-  )
+  const lvl = Math.max(0, Math.min(8, level))
+  const lvlPos = levelXY(lvl)
 
   return (
-    <>
-      <CardTooltip card={hoveredCard} />
+    <div
+      className={`relative select-none ${flipped ? 'rotate-180' : ''}`}
+      style={{
+        // Fit the whole mat inside the available area (never cropped);
+        // leftover space shows the page background.
+        width: 'min(100cqw, calc(100cqh * 16 / 9))',
+        aspectRatio: '16 / 9',
+        containerType: 'inline-size',
+        outline: isActive ? `3px solid ${info.colour}` : 'none',
+        boxShadow: '0 10px 30px rgba(0,0,0,0.55)',
+      }}
+    >
+      {/* Mat artwork — shown in full */}
+      <img
+        src={`/assets/optimized/mats/${pokemonId}sMat.webp`}
+        alt={`${info.label} mat`}
+        className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+        draggable={false}
+      />
 
-      {/*
-       * Outer wrapper — full width, keeps mat aspect ratio (16:9).
-       * The mat image IS the background; all zones overlay it.
-       */}
-      <div
-        className={`
-          relative w-full select-none
-          ${isActive ? 'ring-2 ring-offset-1 ring-offset-transparent' : ''}
-          ${flipped  ? 'rotate-180' : ''}
-        `}
-        style={{
-          '--tw-ring-color': info.colour,
-          // Keep 16:9 aspect ratio
-          aspectRatio: '16 / 9',
-          maxHeight: '100%',
-        }}
+      {/* ── Info-tip zones over printed parts of the mat ── */}
+      <Tooltip content={<Tip title={`${info.passive} (Passive)`} colour={info.colour}>{info.passiveDesc}</Tip>} side="right" maxW={260}>
+        <div style={box(ZONES.passive)} />
+      </Tooltip>
+
+      <Tooltip
+        content={
+          <Tip title={`Type: ${info.typing}`} colour={info.colour}>
+            {info.label}&apos;s deck primarily uses {info.deckTypes} type moves.
+            Attacks are compared with the defender&apos;s type: Enhanced +2 damage, Weakened -2, Neutral 0.
+          </Tip>
+        }
+        side="bottom"
+        maxW={260}
       >
-        {/* ── Mat image — full background ── */}
-        <img
-          src={matImage}
-          alt={`${info.label} mat`}
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-          draggable={false}
-        />
+        <div style={box(ZONES.type)} />
+      </Tooltip>
 
-        {/* Active-turn glow overlay */}
-        {isActive && (
-          <div
-            className="absolute inset-0 pointer-events-none rounded"
-            style={{ boxShadow: `inset 0 0 0 3px ${info.colour}`, opacity: 0.6 }}
-          />
-        )}
-
-        {/* ══════════════════════════════════════════════
-            ATTACK CARD SLOTS  (top row: 4 slots)
-            Positioned to match the mat's printed zones.
-            Left edges at ~16%, 31%, 47%, 63% of mat width.
-            Top at ~6%, height ~44% of mat height.
-            Each slot width ~14%, gap between ~0.5%
-            ══════════════════════════════════════════════ */}
-        {attackSlots.map((card, i) => {
-          // Attack slots spread across center of mat, avoiding passive box (left ~16%) and stats panel (right ~11%)
-          const leftPcts  = [16.5, 30.5, 44.5, 58.5]
-          const slotWidthPct  = 13
-          const slotHeightPct = 44
-          return (
-            <div
-              key={i}
-              className="absolute"
-              style={{
-                left:   `${leftPcts[i]}%`,
-                top:    '5%',
-                width:  `${slotWidthPct}%`,
-                height: `${slotHeightPct}%`,
-              }}
-            >
-              <MatSlot
-                card={card}
-                label={`Attack Card ${i + 1}`}
-                zoneType="attack"
-                slotIndex={i}
-                onClick={(c) => onMatCardClick?.(c, 'attack')}
-                onHover={setHoveredCard}
-              />
-            </div>
-          )
-        })}
-
-        {/* ══════════════════════════════════════════════
-            DEFENSE CARD SLOTS  (bottom row: 2 slots)
-            Left at ~31% and ~45%.  Top ~52%, height ~43%.
-            ══════════════════════════════════════════════ */}
-        {defenseSlots.map((card, i) => {
-          const leftPcts = [30.5, 44.5]
-          return (
-            <div
-              key={i}
-              className="absolute"
-              style={{
-                left:   `${leftPcts[i]}%`,
-                top:    '53%',
-                width:  '13%',
-                height: '43%',
-              }}
-            >
-              <MatSlot
-                card={card}
-                label={`Defense Card ${i + 1}`}
-                zoneType="defense"
-                slotIndex={i}
-                onClick={(c) => onMatCardClick?.(c, 'defense')}
-                onHover={setHoveredCard}
-              />
-            </div>
-          )
-        })}
-
-        {/* ══════════════════════════════════════════════
-            DECK slot  (~63% left, bottom row)
-            ══════════════════════════════════════════════ */}
-        <div
-          className="absolute"
-          style={{ left: '59%', top: '53%', width: '13%', height: '43%' }}
-        >
-          <DeckPile count={deck.count} pokemonId={pokemonId} />
-        </div>
-
-        {/* ══════════════════════════════════════════════
-            DISCARD PILE  (~78% left, bottom row)
-            ══════════════════════════════════════════════ */}
-        <div
-          className="absolute"
-          style={{ left: '73%', top: '53%', width: '13%', height: '43%' }}
-        >
-          <DiscardPile cards={discard} onHover={setHoveredCard} />
-        </div>
-
-        {/* ══════════════════════════════════════════════
-            EP / AP DIALS  — sit on top of the bottom-left
-            "Energy Points & Ability Points" rectangle zone
-            ══════════════════════════════════════════════ */}
-        <div
-          className="absolute flex items-center justify-center gap-4"
-          style={{ left: '1%', top: '52%', width: '28%', height: '46%' }}
-        >
-          <ResourceDial pokemonId={pokemonId} type="ep" value={ep} max={20} label="EP" />
-          <ResourceDial pokemonId={pokemonId} type="ap" value={ap} max={20} label="AP" />
-        </div>
-
-        {/* ══════════════════════════════════════════════
-            STATS PANEL overlay — right panel of mat
-            Shows current stat allocations (0-6 each)
-            ══════════════════════════════════════════════ */}
-        <div
-          className="absolute flex flex-col justify-center gap-1 px-1"
-          style={{ right: '0.5%', top: '8%', width: '15%', height: '82%' }}
-        >
-          <StatRow label="Attack"  value={stats.attack         ?? 0} />
-          <StatRow label="Sp Atk"  value={stats.specialAttack  ?? 0} />
-          <StatRow label="Defense" value={stats.defense        ?? 0} />
-          <StatRow label="Sp Def"  value={stats.specialDefense ?? 0} />
-
-          <Tooltip content={levelTip} side="left">
-            <div className="flex items-center gap-1 cursor-default mt-1">
-              <span className="text-[8px] text-white/50 w-10 shrink-0">Level</span>
-              <div className="flex flex-wrap gap-0.5">
-                {Array.from({ length: 9 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className={`w-2.5 h-2.5 rounded-sm border ${
-                      i <= level
-                        ? 'bg-cyan-400 border-cyan-300'
-                        : 'bg-white/10 border-white/20'
-                    }`}
-                  />
-                ))}
+      {STAT_ROWS.map(row => {
+        const v = Math.max(0, Math.min(6, stats[row.key] ?? 0))
+        return (
+          <Tooltip
+            key={row.key}
+            side="left"
+            maxW={260}
+            content={
+              <div>
+                <div className="font-bold text-white mb-1">{row.label}: {v} / 6</div>
+                <div className="text-white/60 text-[10px] leading-snug mb-1">{row.info}</div>
+                <div className="text-[10px] leading-snug">
+                  Current bonus: <span className="text-green-300 font-bold">+{thresholdBonus(v)}</span>
+                  <br />
+                  <span className="text-white/60">0–1: +0 · 2–3: +1 · 4–5: +2 · 6: +4 (max)</span>
+                </div>
               </div>
-            </div>
-          </Tooltip>
-
-          {/* HP bar in stats panel */}
-          <div className="mt-1">
-            <HpBar hp={hp} maxHp={maxHp} />
-          </div>
-
-          {/* Player label */}
-          <div
-            className="text-[9px] font-bold uppercase tracking-widest px-1 py-0.5 rounded text-center mt-0.5"
-            style={{ background: info.colour + '30', color: info.colour }}
-          >
-            {playerLabel}{isActive && <span className="ml-1 animate-pulse">●</span>}
-          </div>
-        </div>
-
-        {/* ══════════════════════════════════════════════
-            STATUS EFFECTS + BOOST/DRAIN TOKENS
-            Shown as a row along the top of the EP/AP area
-            (just above the bottom-left rectangle)
-            ══════════════════════════════════════════════ */}
-        {(activeStatuses.length > 0 || Object.keys(tokens).some(t => tokens[t] > 0)) && (
-          <div
-            className="absolute flex flex-wrap items-center gap-1 px-1"
-            style={{ left: '1%', top: '45%', width: '28%' }}
-          >
-            {/* Status effects */}
-            {activeStatuses.map(s => {
-              const info = STATUS_DETAILS[s]
-              const tip = (
-                <div>
-                  <div className="font-bold text-white mb-0.5">{info.emoji} {info.label} ×{statusObj[s]}</div>
-                  <div className="text-white/60 text-[10px] leading-snug">{info.desc}</div>
-                </div>
-              )
-              return (
-                <Tooltip key={s} content={tip} side="bottom">
-                  <TokenBadge tokenId={s} size={22} count={statusObj[s]} />
-                </Tooltip>
-              )
-            })}
-
-            {/* Boost/drain tokens */}
-            {Object.entries(tokens)
-              .filter(([, count]) => count > 0)
-              .map(([tokenId, count]) => {
-                const td = TOKEN_DETAILS[tokenId]
-                const tip = td ? (
-                  <div>
-                    <div className="font-bold text-white mb-0.5">{td.label} ×{count}</div>
-                    <div className="text-white/60 text-[10px] leading-snug">{td.desc}</div>
-                  </div>
-                ) : tokenId
-                return (
-                  <Tooltip key={tokenId} content={tip} side="bottom">
-                    <TokenBadge tokenId={tokenId} size={24} count={count} />
-                  </Tooltip>
-                )
-              })
             }
+          >
+            <div style={box([1310, row.y - 26, 205, 52])} />
+          </Tooltip>
+        )
+      })}
+
+      <Tooltip
+        side="left"
+        maxW={260}
+        content={
+          <div>
+            <div className="font-bold text-white mb-1">Level {lvl} / 8</div>
+            <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
+              <li>• Everyone starts at Level 0 (max Level 8)</li>
+              <li>• Leveling up costs EP + 5 AP (Rare Candy: 5 EP and 5 AP)</li>
+              <li>• Each level up heals <b>3 HP</b> (cannot exceed max HP)</li>
+              <li>• Levels 1–4: <b>2 stat points</b> per level</li>
+              <li>• Levels 5–8: <b>1 stat point</b> per level</li>
+              <li>• 12 total stat points at max level; each stat caps at 6</li>
+            </ul>
           </div>
-        )}
-
-        {/* ══════════════════════════════════════════════
-            HAND — displayed below the mat as a separate row
-            (outside the mat aspect-ratio box, in a strip below)
-            ══════════════════════════════════════════════ */}
-        {/* Hand is rendered OUTSIDE the aspect-ratio box — see wrapper below */}
-      </div>
-
-      {/* ── HAND row — below the mat, full width ── */}
-      <div
-        className={`flex items-center gap-1 px-2 py-1.5 bg-black/40 backdrop-blur-sm ${flipped ? 'rotate-180' : ''}`}
-        style={{ minHeight: 90 }}
+        }
       >
-        <span className="text-[9px] font-bold text-white/40 uppercase tracking-widest mr-1 shrink-0">
-          Hand ({hand.length}/5)
-        </span>
+        <div style={box(ZONES.levels)} />
+      </Tooltip>
 
-        <div className="flex gap-1.5 overflow-x-auto custom-scrollbar flex-1">
-          {hand.length === 0 ? (
-            <div className="flex-1 flex items-center justify-center text-white/20 text-xs italic py-2">
-              Empty hand
-            </div>
-          ) : (
-            hand.map((card, i) => (
-              <Card
-                key={card?.id ?? i}
-                cardData={card}
-                size="md"
-                selected={selectedCardId && card?.id === selectedCardId}
-                onClick={onCardClick}
-                onHover={setHoveredCard}
-              />
-            ))
-          )}
+      {/* Stat / level markers sitting on the printed numbers */}
+      {STAT_ROWS.map(row => (
+        <Marker
+          key={row.key}
+          x={statX(Math.max(0, Math.min(6, stats[row.key] ?? 0)))}
+          y={row.y}
+          d={30}
+          colour="#facc15"
+        />
+      ))}
+      <Marker x={lvlPos.x} y={lvlPos.y} d={34} colour="#22d3ee" />
 
-          {/* Empty slot placeholders */}
-          {hand.length < 5 && Array.from({ length: 5 - hand.length }).map((_, i) => (
+      {/* ── HP strip ── */}
+      <HpStrip hp={hp} maxHp={maxHp} colour={info.colour} label={playerLabel} />
+
+      {/* ── Status effects + boost / drain tokens ── */}
+      {(activeStatuses.length > 0 || activeTokens.length > 0) && (
+        <div
+          style={{
+            ...box(ZONES.tokens),
+            display: 'flex', flexWrap: 'wrap', alignContent: 'flex-start', gap: '2%',
+          }}
+        >
+          {activeStatuses.map(s => (
             <Tooltip
-              key={`empty-${i}`}
-              content={
-                <div>
-                  <div className="font-bold text-white mb-0.5">Empty Hand Slot</div>
-                  <div className="text-white/50 text-[10px]">Max hand size is 5 cards. Draw during Upkeep or pay 3 EP.</div>
-                </div>
-              }
-              side="top"
+              key={s}
+              side="bottom"
+              maxW={240}
+              content={<Tip title={`${STATUS_DETAILS[s].label}${statusObj[s] > 1 ? ` ×${statusObj[s]}` : ''}`}>{STATUS_DETAILS[s].desc}</Tip>}
             >
-              <div
-                className="flex-shrink-0 rounded-md border border-dashed border-white/10 bg-white/3 hover:border-white/25 transition-colors"
-                style={{ width: 76, height: 106 }}
-              />
+              <div style={{ width: '18%', aspectRatio: '1 / 1' }}>
+                <TokenBadge tokenId={s} size="100%" count={statusObj[s]} />
+              </div>
             </Tooltip>
           ))}
+          {activeTokens.map(([id, n]) => {
+            const td = TOKEN_DETAILS[id]
+            return (
+              <Tooltip
+                key={id}
+                side="bottom"
+                maxW={240}
+                content={<Tip title={`${td?.label ?? id}${n > 1 ? ` ×${n}` : ''}`}>{td?.desc ?? ''}</Tip>}
+              >
+                <div style={{ width: '18%', aspectRatio: '1 / 1' }}>
+                  <TokenBadge tokenId={id} size="100%" count={n} />
+                </div>
+              </Tooltip>
+            )
+          })}
         </div>
+      )}
+
+      {/* ── Attack cards ON the printed outlines ── */}
+      {attackSlots.map((card, i) => (
+        <MatSlot
+          key={`atk-${i}`}
+          rect={ZONES.attack[i]}
+          card={card}
+          zone="attack"
+          index={i}
+          canPlace={placeZone === 'attack'}
+          onCardClick={(c) => onMatCardClick?.(c, 'attack')}
+          onEmptyClick={() => onSlotClick?.('attack', i)}
+          onHover={onHover}
+        />
+      ))}
+
+      {/* ── Defense cards ON the printed outlines ── */}
+      {defenseSlots.map((card, i) => (
+        <MatSlot
+          key={`def-${i}`}
+          rect={ZONES.defense[i]}
+          card={card}
+          zone="defense"
+          index={i}
+          canPlace={placeZone === 'defense'}
+          onCardClick={(c) => onMatCardClick?.(c, 'defense')}
+          onEmptyClick={() => onSlotClick?.('defense', i)}
+          onHover={onHover}
+        />
+      ))}
+
+      {/* ── Deck + discard on their printed outlines ── */}
+      <DeckPile count={deckCount} canDraw={canDraw} onClick={onDeckClick} />
+      <DiscardPile cards={discard} onHover={onHover} />
+
+      {/* ── EP / AP dials resting on the rectangular points zone ── */}
+      <div
+        style={{
+          ...box(ZONES.points),
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4%',
+        }}
+      >
+        <ResourceDial pokemonId={pokemonId} type="ep" value={ep} />
+        <ResourceDial pokemonId={pokemonId} type="ap" value={ap} />
       </div>
-    </>
+    </div>
   )
 }

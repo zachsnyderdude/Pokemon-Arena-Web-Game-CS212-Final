@@ -40,6 +40,13 @@ const CARD_TYPE_LABEL = {
   token:          '🪙 Token',
 }
 
+const STAT_LABEL = {
+  attack:         'Attack',
+  specialAttack:  'Sp Atk',
+  defense:        'Defense',
+  specialDefense: 'Sp Def',
+}
+
 export default function CardTooltip({ card }) {
   if (!card) return null
 
@@ -100,7 +107,7 @@ export default function CardTooltip({ card }) {
         {card.stat && (
           <>
             <span className="text-white/50">Stat Used</span>
-            <span className="text-white/80 capitalize font-semibold">{card.stat}</span>
+            <span className="text-white/80 font-semibold">{STAT_LABEL[card.stat] ?? card.stat}</span>
           </>
         )}
       </div>
@@ -129,7 +136,7 @@ export default function CardTooltip({ card }) {
     <div
       className="
         fixed z-[9999] pointer-events-none
-        bottom-4 right-4
+        left-4 top-1/2 -translate-y-1/2
         p-3 rounded-xl
         bg-black/95 border border-white/20
         shadow-2xl backdrop-blur-sm

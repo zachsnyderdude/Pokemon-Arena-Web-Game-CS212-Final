@@ -13,7 +13,7 @@
  * ─────
  * content   {string|ReactNode}  What to display in the tooltip
  * children  {ReactNode}         The trigger element
- * side      {string}            'top'|'bottom'|'right' (default 'top')
+ * side      {string}            'top'|'bottom'|'left'|'right' (default 'top')
  * maxW      {number}            max width in px (default 220)
  */
 import { useState, useRef } from 'react'
@@ -47,6 +47,12 @@ export default function Tooltip({ content, children, side = 'top', maxW = 220 })
         left: pos.x,
         top:  pos.y + OFFSET,
         transform: 'translate(-50%, 0)',
+      }
+    } else if (side === 'left') {
+      tipStyle = {
+        left: pos.x - OFFSET,
+        top:  pos.y,
+        transform: 'translate(-100%, -50%)',
       }
     } else {
       tipStyle = {

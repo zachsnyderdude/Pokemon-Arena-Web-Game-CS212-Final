@@ -1,40 +1,87 @@
 /**
  * ResourceDial.jsx
  *
- * Visual EP / AP dial for a Pokémon.
- * Shows the Pokémon's custom dial image with a numeric overlay.
+ * A physical-style EP / AP dial that "sits on the table" on top of the
+ * rectangular Energy/Ability Points zone of the mat.
+ *
+ * It is NOT clipped to a circle and has no frame or overlay text. It is two
+ * stacked images, exactly like the real tabletop dial:
+ *   • the numbered back plate (0–19), which never moves
+ *   • the Pokémon-art dial face, which has a window notch at the bottom and
+ *     rotates clockwise 18° per point so the notch reveals the current number
  *
  * Props
  * ─────
  * pokemonId {string}  'charizard' | 'gengar' | 'pikachu' | 'umbreon'
  * type      {string}  'ep' | 'ap'
- * value     {number}  current value
- * max       {number}  max scale (for the radial progress)
+ * value     {number}  current EP / AP
  */
-export default function ResourceDial({ pokemonId, type, value, max = 20 }) {
-  const pct = Math.min(100, Math.round((value / max) * 100))
+import Tooltip from './Tooltip'
+
+const DIAL_MIN = 0
+const DIAL_MAX = 19 // the printed plate runs 0–19
+
+export default function ResourceDial({ pokemonId, type, value = 0 }) {
+  const shown   = Math.max(DIAL_MIN, Math.min(DIAL_MAX, value))
+  const isEp    = type === 'ep'
   const bgSrc   = `/assets/optimized/dials/${pokemonId}sDialBackground.webp`
-  const dialSrc = `/assets/optimized/dials/${pokemonId}s${type === 'ep' ? 'Ep' : 'Ap'}Dial.webp`
-  const colour  = type === 'ep' ? 'text-amber-400' : 'text-cyan-400'
-  const label   = type === 'ep' ? 'EP' : 'AP'
+  const faceSrc = `/assets/optimized/dials/${pokemonId}s${isEp ? 'Ep' : 'Ap'}Dial.webp`
+  const title   = isEp ? 'Energy Points (EP)' : 'Ability Points (AP)'
+
+  const tip = (
+    <div>
+      <div className="font-bold text-white mb-1">{title}: {value}</div>
+      {isEp ? (
+        <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
+          <li>• Place a move: <b>2 EP</b></li>
+          <li>• Draw an extra card: <b>3 EP</b></li>
+          <li>• Refine (top 3, keep 1): <b>5 EP</b></li>
+          <li>• Leveling up uses EP + 5 AP</li>
+          <li>• Upkeep: gain <b>3 EP</b></li>
+          <li>• Dealing damage: gain <b>1 EP</b></li>
+          <li>• Exchange up to 5 points per turn (AP ↔ EP)</li>
+        </ul>
+      ) : (
+        <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
+          <li>• Perform attacks and use defense moves (listed AP cost)</li>
+          <li>• Activate move abilities</li>
+          <li>• Leveling up uses EP + 5 AP</li>
+          <li>• Upkeep: gain <b>2 AP</b></li>
+          <li>• Placing a move: gain <b>1 AP</b></li>
+          <li>• Exchange up to 5 points per turn (AP ↔ EP)</li>
+        </ul>
+      )}
+    </div>
+  )
 
   return (
-    <div className="relative flex flex-col items-center gap-1">
+    <Tooltip content={tip} side="top" maxW={260}>
       <div
-        className="dial-track relative rounded-full overflow-hidden"
-        style={{ width: 64, height: 64, '--pct': pct }}
+        role="img"
+        aria-label={`${title}: ${value}`}
+        className="relative cursor-default"
+        style={{
+          width: '48%',
+          aspectRatio: '1 / 1',
+          filter: 'drop-shadow(0 5px 6px rgba(0,0,0,0.55))',
+        }}
       >
-        {/* Background plate */}
-        <img src={bgSrc}   alt="" className="absolute inset-0 w-full h-full object-cover" />
-        {/* Dial overlay */}
-        <img src={dialSrc} alt="" className="absolute inset-0 w-full h-full object-cover"
-          style={{ transform: `rotate(${(pct / 100) * 360}deg)` }} />
-        {/* Numeric centre */}
-        <div className={`absolute inset-0 flex items-center justify-center font-black text-lg ${colour} drop-shadow-lg`}>
-          {value}
-        </div>
+        {/* Numbered plate — stays put */}
+        <img
+          src={bgSrc}
+          alt=""
+          className="absolute inset-0 w-full h-full"
+          draggable={false}
+        />
+        {/* Dial face — rotates so the bottom notch lands on the current value */}
+        <img
+          src={faceSrc}
+          alt=""
+          className="absolute inset-0 w-full h-full transition-transform duration-500"
+          style={{ transform: `rotate(${shown * 18}deg)` }}
+          draggable={false}
+        />
       </div>
-      <span className={`text-[10px] font-bold tracking-widest uppercase ${colour}`}>{label}</span>
-    </div>
+    </Tooltip>
   )
 }
