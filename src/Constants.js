@@ -94,6 +94,28 @@ const Rules = Object.freeze({
   DECK_SPECIAL_DEFENSE_MOVES: 6,
   DECK_ITEM_CARDS: 28,
 
+  // Card pools the deck is drawn from. Each Pokémon has 16 specific cards
+  // (5 Atk, 5 Sp Atk, 3 Def, 3 Sp Def). The shared General pool has 18 cards
+  // and the Item pool has 32; every deck randomly keeps 16 General and 28 Item
+  // cards so it is always 60 cards.
+  DECK_GENERAL_CARDS: 16,
+  GENERAL_POOL_SIZE: 18,
+  ITEM_POOL_SIZE: 32,
+  // Per type: how many Pokémon-specific + how many General cards go in a deck
+  DECK_PER_TYPE_SPECIFIC: 5,   // Atk and Sp Atk (Def and Sp Def use 3)
+  DECK_PER_TYPE_GENERAL: 5,    // Atk and Sp Atk (Def and Sp Def use 3)
+
+  // Standard level-up cost
+  LEVEL_UP_EP_COST: 5,
+  LEVEL_UP_AP_COST: 5,
+
+  // Rare Candy overrides the level-up cost
+  RARE_CANDY_EP_COST: 3,
+  RARE_CANDY_AP_COST: 3,
+
+  // Copy Cat: copies the opponent's last-used defense card, at +1 AP
+  COPY_CAT_EXTRA_AP: 1,
+
   // Mat Limits
   MAT_MAX_ATTACK_MOVES: 4,
   MAT_MAX_DEFENSE_MOVES: 2,

@@ -16,7 +16,9 @@
  * disabled  {boolean}  dims the card and removes pointer events
  * faceDown  {boolean}  shows the card back instead of the front
  * onClick   {function} called when the card is clicked: (cardData) => void
- * onHover   {function} called with (cardData | null) on mouse enter/leave
+ * draggable {boolean}  allow dragging (hand cards); onDragStart/onDragEnd get (cardData)
+ * onContextMenu {function} right click: (cardData, event) => void
+ * glow      {string}   'red' (attack) | 'blue' (defense) highlight around the card
  * className {string}   extra classes forwarded to the outer wrapper
  */
 import { useCardRegistry } from '../hooks/useCardRegistry'
@@ -38,7 +40,11 @@ export default function Card({
   disabled  = false,
   faceDown  = false,
   onClick,
-  onHover,
+  draggable = false,
+  onDragStart,
+  onDragEnd,
+  onContextMenu,
+  glow      = null,
   className = '',
 }) {
   const { getCard } = useCardRegistry()
@@ -75,10 +81,29 @@ export default function Card({
   return (
     <div
       className={wrapperCls}
-      style={{ width: w, height: h }}
+      style={{
+        width: w, height: h,
+        ...(glow && {
+          borderRadius: '6%',
+          // Thick solid ring + two soft halos so the chosen card is obvious at any size
+          boxShadow: glow === 'red'
+            ? '0 0 0 6px #ff2e2e, 0 0 22px 10px rgba(255,60,60,0.95), 0 0 56px 22px rgba(255,40,40,0.55)'
+            : '0 0 0 6px #3da0ff, 0 0 22px 10px rgba(70,160,255,0.95), 0 0 56px 22px rgba(40,130,255,0.55)',
+        }),
+      }}
       onClick={() => !disabled && onClick?.(card)}
-      onMouseEnter={() => onHover?.(card)}
-      onMouseLeave={() => onHover?.(null)}
+      onContextMenu={(e) => {
+        // A right click is never the browser menu on a card.
+        e.preventDefault()
+        if (!disabled) onContextMenu?.(card, e)
+      }}
+      draggable={draggable && !disabled}
+      onDragStart={(e) => {
+        e.dataTransfer.setData('text/plain', card?.id ?? '')
+        e.dataTransfer.effectAllowed = 'move'
+        onDragStart?.(card)
+      }}
+      onDragEnd={() => onDragEnd?.(card)}
     >
       {/* Card image — the image itself already shows all info */}
       <img

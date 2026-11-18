@@ -173,7 +173,7 @@ class Deck {
           id: `item_${i}`,
           name: isRareCandy ? 'Rare Candy' : `Item ${i}`,
           type: CardTypes.ITEM,
-          description: isRareCandy ? 'Level up using 5 EP and 5 AP' : 'Standard utility item',
+          description: isRareCandy ? 'Reduce the level up requirement to 3 EP and 3 AP' : 'Standard utility item',
           effects: isRareCandy ? { isRareCandy: true } : {}
         })
       );

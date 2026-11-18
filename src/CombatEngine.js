@@ -151,7 +151,19 @@ class CombatEngine {
         throw new Error(`Defense move ${defenseCard.name} is not on defender's active mat`);
       }
 
-      defenseApCost = defenseCard.apCost;
+      // Copy Cat: uses the same defense card the attacker last used, and
+      // costs 1 extra AP on top of that card's own cost.
+      let usedDefense = defenseCard;
+      let copyCatExtraAp = 0;
+      if (defenseCard.effects?.copyLastDefense) {
+        usedDefense = attackerPokemon.lastDefenseCard;
+        if (!usedDefense) {
+          throw new Error('Copy Cat has no defense card to copy: the opponent has not used one yet');
+        }
+        copyCatExtraAp = Rules.COPY_CAT_EXTRA_AP;
+      }
+
+      defenseApCost = usedDefense.apCost + copyCatExtraAp;
       if (defenderPokemon.hasStatusEffect(StatusEffects.PARALYSIS)) {
         defenseApCost += 1;
       }
@@ -162,7 +174,8 @@ class CombatEngine {
         );
       }
       defenderPlayer.ap -= defenseApCost;
-      blockValue = defenseCard.baseBlock;
+      blockValue = usedDefense.baseBlock;
+      defenderPokemon.lastDefenseCard = usedDefense;
     }
 
     // --- Step 3: Base Damage ---

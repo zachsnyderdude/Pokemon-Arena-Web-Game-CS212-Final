@@ -233,11 +233,12 @@ class Player {
 
     // Rare Candy item logic check
     if (card.effects?.isRareCandy) {
-      if (this.ep < 5 || this.ap < 5) {
-        throw new Error('Rare Candy requires 5 EP and 5 AP');
+      const { RARE_CANDY_EP_COST: epCost, RARE_CANDY_AP_COST: apCost } = Rules;
+      if (this.ep < epCost || this.ap < apCost) {
+        throw new Error(`Rare Candy requires ${epCost} EP and ${apCost} AP`);
       }
-      this.ep -= 5;
-      this.ap -= 5;
+      this.ep -= epCost;
+      this.ap -= apCost;
       const allocations = targetState.statAllocations || [];
       this.pokemon.levelUp(allocations);
     }
@@ -285,13 +286,12 @@ class Player {
 
   /**
    * Standard Level Up:
-   * Cost: Level-based EP cost (e.g. current level or target level EP) + 5 AP.
-   * Note: SPECS says: "The requirement to level up is spending EP + 5 AP. (Note: Items like Rare Candy can override this to 5 EP and 5 AP)."
-   * Default EP cost: next level (e.g., Level 0->1 costs 1 EP + 5 AP, or levelEpCost parameter).
+   * Cost: 5 EP and 5 AP (Rare Candy reduces it to 3 EP and 3 AP).
+   * `epCost` can override the EP cost (used by tests).
    */
   levelUpPokemon(statAllocations = [], epCost = null) {
-    const requiredEp = epCost !== null ? epCost : (this.pokemon.level + 1);
-    const requiredAp = 5;
+    const requiredEp = epCost !== null ? epCost : Rules.LEVEL_UP_EP_COST;
+    const requiredAp = Rules.LEVEL_UP_AP_COST;
 
     if (this.ep < requiredEp) {
       throw new Error(`Not enough EP to level up. Requires ${requiredEp} EP, has ${this.ep}`);

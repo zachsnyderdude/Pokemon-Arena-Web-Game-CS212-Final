@@ -7,7 +7,11 @@
 *   **Setup Phase:** At the start of the game, players draw 5 cards[cite: 60]. Before anyone takes their first turn, players may place 1 attack move and 1 defense move on their mat for free[cite: 60].
 
 ## 2. Deck & Mat Management
-*   **Deck Composition:** Each deck contains exactly 20 Attack Moves (10 Attack, 10 Special Attack), 12 Defense Moves (6 Defense, 6 Special Defense), and 28 Item Cards[cite: 61].
+*   **Deck Composition:** Every deck is exactly **60 cards**: 20 Attack Moves, 12 Defense Moves and 28 Item Cards.
+    *   **20 Attack Moves:** 10 Attack (Atk) = 5 General + 5 Pokémon-specific, and 10 Special Attack (Sp Atk) = 5 General + 5 Pokémon-specific.
+    *   **12 Defense Moves:** 6 Defense (Def) = 3 General + 3 Pokémon-specific, and 6 Special Defense (Sp Def) = 3 General + 3 Pokémon-specific.
+    *   **28 Item Cards.**
+    *   **Card pools:** Each Pokémon has 16 specific cards (5 Atk, 5 Sp Atk, 3 Def, 3 Sp Def). There are currently 18 General cards (6 Atk, 5 Sp Atk, 4 Def, 3 Sp Def) and 32 Item cards. Each game, every deck randomly keeps 16 of the 18 General cards (the 2 left out are 1 random Atk and 1 random Def) and 28 of the 32 Item cards. (Planned: more General cards so players can choose their own.)
 *   **Mat Limits:** A player's mat can hold up to 4 attack moves and up to 2 defense moves at a time[cite: 61].
 *   **Placing Moves:** Players can place 1 new move per turn at the cost of 2 EP[cite: 61]. Placing a move grants the player 1 AP[cite: 62].
 *   **Card Selling & Discarding:** Cards currently on the mat cannot be sold, they can only be discarded[cite: 61]. Cards in a player's hand can be sold for 1 EP and 1 AP each[cite: 61]. Discarded and sold cards go face up into the discard pile[cite: 61].
@@ -49,8 +53,19 @@ The combat state must evaluate exactly one attack per turn through the following
 7.  **Final Damage:** Add the calculated stat damage to the card's total damage, then deduct that total from the defender's HP[cite: 68].
 8.  **Resolve Effects:** Apply any resulting status effects or tokens[cite: 68]. Tokens are also applied before damage is calculated[cite: 67]. 
 
+### Copy Cat (General Special Defense card)
+*   Its AP cost and Defends value print as "?" because they depend on the card it copies.
+*   When used, it acts as the **same Defense card the opponent last used**: it blocks that card's value.
+*   It costs **that card's AP cost + 1 extra AP**. (Paralysis' extra AP still applies on top.)
+*   It cannot be used if the opponent has not used a Defense card yet.
+
+### Choosing Attack and Defense Cards (UI)
+*   Left click a card to enlarge it and read its tooltips.
+*   Right click a card on your mat to open a small menu. Attack cards (red glow): **Attack** / **Cancel**. Defense cards (blue glow): **Defend** / **Cancel**. Attack selects that card for your attack; Defend selects it for the defense; Cancel clears the selection.
+*   Cards on the mat can be dragged to the discard pile at any time in your Main Phase (discarding from the mat gives no EP or AP).
+
 ## 7. Leveling System
-*   **Cap and Cost:** All Pokémon start at Level 0 with a max cap of Level 8[cite: 70]. The requirement to level up is spending EP + 5 AP[cite: 70]. (Note: Items like Rare Candy can override this to 5 EP and 5 AP[cite: 75]).
+*   **Cap and Cost:** All Pokémon start at Level 0 with a max cap of Level 8[cite: 70]. The requirement to level up is spending 5 EP and 5 AP. (Note: Rare Candy reduces the level up requirement to 3 EP and 3 AP.)
 *   **Level Up Benefits:** Healing 3 HP (cannot exceed max HP cap)[cite: 70].
 *   **Stat Allocation:** Levels 1-4 grant 2 stat points per level, while levels 5-8 grant 1 stat point per level[cite: 70]. The total stat points at max level is 12, and each individual stat is capped at a maximum of 6[cite: 70].
 

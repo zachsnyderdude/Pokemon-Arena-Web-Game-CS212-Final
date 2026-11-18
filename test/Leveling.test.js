@@ -187,9 +187,24 @@ describe('Section 7: Leveling System', () => {
       );
     });
 
-    test('Rare Candy overrides cost to exactly 5 EP and 5 AP', () => {
+    test('Standard level up costs 5 EP and 5 AP', () => {
       player.ep = 6;
       player.ap = 6;
+      player.levelUpPokemon([StatTypes.ATTACK, StatTypes.DEFENSE]);
+      expect(player.ep).toBe(1);
+      expect(player.ap).toBe(1);
+      expect(player.pokemon.level).toBe(1);
+    });
+
+    test('Standard level up fails with 4 EP', () => {
+      player.ep = 4;
+      player.ap = 10;
+      expect(() => player.levelUpPokemon([StatTypes.ATTACK, StatTypes.DEFENSE])).toThrow(/not enough ep/i);
+    });
+
+    test('Rare Candy overrides cost to exactly 3 EP and 3 AP', () => {
+      player.ep = 4;
+      player.ap = 4;
 
       const rareCandy = new Card({
         id: 'item_rare_candy',

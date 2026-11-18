@@ -30,15 +30,28 @@
  * isActive        true while it is this player's turn
  * canDraw         true when clicking the deck would draw a card right now
  * onDeckClick     () => void
- * placeZone       'attack' | 'defense' | null — zone the selected hand card may go to
- * onSlotClick     (zone, index) => void — empty slot clicked while placeZone matches
- * onMatCardClick  (card, zone) => void
- * onHover         (card|null) => void — drives the big card preview
+ * placeZone       'attack' | 'defense' | null — zone the dragged hand card may go to (highlights slots)
+ * onSlotDrop      (zone, index) => void — a card was dropped on an empty slot
+ * onCardClick     (card) => void — any card on the mat / discard top was clicked (opens overlay)
+ * canDragMat      true when cards already on the mat may be picked up
+ * onMatDragStart  (card, zone, index) => void;  onMatDragEnd () => void
+ * onDiscardDrop   () => void — a card was dropped on the discard pile
+ * discardActive   true while a mat card is being dragged (highlights the discard pile)
+ * onCardContext   (card, zone, event) => void — right click on a mat card
+ * glowIds         { [cardId]: 'red' | 'blue' } — attack / defense highlight
+ * controls        (player's mat only) Level Up + Stat Points + "+" buttons shown to the right:
+ *                 { levelUp: {ok, reason, cost}, onLevelUp, addStat: (key) => {ok, reason}, onAddStat }
  */
 import Card         from './Card'
 import TokenBadge   from './TokenBadge'
 import Tooltip      from './Tooltip'
 import ResourceDial from './ResourceDial'
+import { STATUS_DETAILS, TOKEN_DETAILS, STAT_INFO, thresholdBonus, THRESHOLD_TEXT } from '../data/rulesText'
+import { isBlazeActive, BLAZE_BONUS, BONUS_COLOUR } from '../data/combatBonuses'
+
+/* Width of the Level Up / Stat Points / "+" column that sits to the RIGHT of the
+ * player's mat. App.jsx reserves the same width next to the mat. */
+export const CONTROLS_W = 'clamp(5.5rem, 8vw, 8.5rem)'
 
 /* ─── Mat geometry (artwork pixels) ───────────────────────────────── */
 const MAT_W = 1536
@@ -67,19 +80,13 @@ const ZONES = {
 
 /* Printed number positions inside the Stats panel */
 const STAT_ROWS = [
-  { key: 'attack',         label: 'Attack',  y: 125,
-    info: 'Adds bonus damage to Attack moves. Checked against the opponent\u2019s Defense stat.' },
-  { key: 'specialAttack',  label: 'Sp Atk',  y: 198,
-    info: 'Adds bonus damage to Special Attack moves. Checked against the opponent\u2019s Special Defense stat.' },
-  { key: 'defense',        label: 'Defense', y: 271,
-    info: 'Adds to the damage blocked from incoming Attack moves, even if the opponent has no Attack stat.' },
-  { key: 'specialDefense', label: 'Sp Def',  y: 344,
-    info: 'Adds to the damage blocked from incoming Special Attack moves.' },
+  { key: 'attack',         label: 'Attack',  y: 125, info: STAT_INFO.attack },
+  { key: 'specialAttack',  label: 'Sp Atk',  y: 198, info: STAT_INFO.specialAttack },
+  { key: 'defense',        label: 'Defense', y: 271, info: STAT_INFO.defense },
+  { key: 'specialDefense', label: 'Sp Def',  y: 344, info: STAT_INFO.specialDefense },
 ]
 const statX  = (v) => 1324 + 30 * v
 const levelXY = (l) => (l <= 4 ? { x: 1336 + 39 * l, y: 430 } : { x: 1355 + 39 * (l - 5), y: 481 })
-
-const thresholdBonus = (v) => (v <= 1 ? 0 : v <= 3 ? 1 : v <= 5 ? 2 : 4)
 
 /* ─── Pokémon metadata (text copied from the rulebook) ─────────────── */
 const POKEMON_DISPLAY = {
@@ -107,28 +114,6 @@ const POKEMON_DISPLAY = {
     passive: 'Synchronize',
     passiveDesc: 'If Umbreon is inflicted with a status effect, the opponent who inflicted it receives the same effect unless they pay 3 EP.',
   },
-}
-
-/* ─── Status effects & tokens (text copied from the rulebook) ──────── */
-const STATUS_DETAILS = {
-  bleed:     { label: 'Bleed',     desc: 'Take 1 damage during upkeep. If already bleeding, take 1 additional damage (stacks up to 3).' },
-  burn:      { label: 'Burn',      desc: 'Take 1 damage during upkeep, and cannot use bonuses from Stats.' },
-  paralysis: { label: 'Paralysis', desc: 'Must spend 1 additional AP to use attack and defense moves.' },
-  frozen:    { label: 'Frozen',    desc: 'Does not receive effects from Boost Tokens and gains 1 less EP.' },
-  poison:    { label: 'Poison',    desc: 'Take 1 damage during upkeep, and cannot gain HP.' },
-  confusion: { label: 'Confusion', desc: 'Cannot use the same move twice in a row.' },
-  sleep:     { label: 'Sleep',     desc: 'Attacks cannot benefit from Typing advantages.' },
-}
-
-const TOKEN_DETAILS = {
-  attackBoost:  { label: 'Attack Boost',  desc: 'Next attack deals 1 additional damage, then discard.' },
-  attackDrain:  { label: 'Attack Drain',  desc: 'Next attack deals 1 less damage, then discard.' },
-  defenseBoost: { label: 'Defense Boost', desc: 'Next defense blocks 1 additional damage, then discard.' },
-  defenseDrain: { label: 'Defense Drain', desc: 'Next defense blocks 1 less damage, then discard.' },
-  epBoost:      { label: 'EP Boost',      desc: 'Gain 2 additional EP during next upkeep, then discard.' },
-  epDrain:      { label: 'EP Drain',      desc: 'Gain 1 less EP during next upkeep, then discard.' },
-  apBoost:      { label: 'AP Boost',      desc: 'Gain 2 additional AP during next upkeep, then discard.' },
-  apDrain:      { label: 'AP Drain',      desc: 'Gain 1 less AP during next upkeep, then discard.' },
 }
 
 const STATUS_IDS = Object.keys(STATUS_DETAILS)
@@ -200,14 +185,141 @@ function HpStrip({ hp, maxHp, colour, label }) {
   )
 }
 
+/* ─── "+" button in line with a stat tracker row (outside the mat) ──── */
+function StatPlusButton({ row, value, state, onClick }) {
+  const ok = state.ok
+  return (
+    <Tooltip
+      side="right"
+      maxW={240}
+      content={
+        <Tip title={`Add a point to ${row.label}`}>
+          {ok
+            ? `Spends 1 Stat Point: ${row.label} ${value} → ${value + 1} (bonus +${thresholdBonus(value)} → +${thresholdBonus(value + 1)}).`
+            : state.reason}
+        </Tip>
+      }
+    >
+      <button
+        type="button"
+        aria-disabled={!ok}
+        onClick={onClick}
+        className="font-black leading-none select-none"
+        style={{
+          position: 'absolute',
+          left: 'calc(100% + 0.8cqw)',
+          top: `${(row.y / MAT_H) * 100}%`,
+          transform: 'translateY(-50%)',
+          width: 'clamp(1.6rem, 3.4cqw, 2.6rem)',
+          height: 'clamp(1.6rem, 3.4cqw, 2.6rem)',
+          borderRadius: '50%',
+          fontSize: 'clamp(1rem, 2.4cqw, 1.7rem)',
+          color: ok ? '#1a1300' : 'rgba(255,255,255,0.35)',
+          background: ok ? '#facc15' : 'rgba(0,0,0,0.55)',
+          border: `2px solid ${ok ? '#fde68a' : 'rgba(255,255,255,0.2)'}`,
+          boxShadow: ok ? '0 0 10px #facc15' : 'none',
+          cursor: ok ? 'pointer' : 'not-allowed',
+        }}
+      >
+        +
+      </button>
+    </Tooltip>
+  )
+}
+
+/* ─── Level Up button + Stat Points counter (outside the mat) ──────── */
+function LevelUpBox({ level, statPoints, state, onClick }) {
+  const ok = state.ok
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 'calc(100% + 0.8cqw)',
+        top: `${(392 / MAT_H) * 100}%`,
+        width: CONTROLS_W,
+        display: 'flex', flexDirection: 'column', gap: '0.4rem',
+      }}
+    >
+      <Tooltip
+        side="right"
+        maxW={260}
+        content={
+          <Tip title={level >= 8 ? 'Max level reached' : `Level Up to ${level + 1}`}>
+            {ok
+              ? 'Costs 5 EP and 5 AP. Heals 3 HP and gives you stat points to spend with the + buttons.'
+              : state.reason}
+          </Tip>
+        }
+      >
+        <button
+          type="button"
+          aria-disabled={!ok}
+          onClick={onClick}
+          className="font-black leading-tight text-center select-none"
+          style={{
+            padding: '0.45rem 0.3rem',
+            borderRadius: '0.6rem',
+            fontSize: 'clamp(0.7rem, 1.5cqw, 1rem)',
+            color: ok ? '#04222a' : 'rgba(255,255,255,0.4)',
+            background: ok ? 'linear-gradient(#67e8f9,#22d3ee)' : 'rgba(0,0,0,0.55)',
+            border: `2px solid ${ok ? '#a5f3fc' : 'rgba(255,255,255,0.2)'}`,
+            boxShadow: ok ? '0 0 12px #22d3ee' : 'none',
+            cursor: ok ? 'pointer' : 'not-allowed',
+          }}
+        >
+          Level Up
+          <div style={{ fontSize: '0.62em', fontWeight: 700, opacity: 0.8 }}>5 EP + 5 AP</div>
+        </button>
+      </Tooltip>
+
+      <Tooltip
+        side="right"
+        maxW={240}
+        content={
+          <Tip title={`Stat Points: ${statPoints}`}>
+            Each level up gives stat points (levels 1–4: 2, levels 5–8: 1). Spend one with a + button to raise a
+            stat. 12 total points at max level; each stat caps at 6.
+          </Tip>
+        }
+      >
+        <div
+          className="font-black text-center"
+          style={{
+            padding: '0.3rem 0.2rem',
+            borderRadius: '0.5rem',
+            fontSize: 'clamp(0.65rem, 1.35cqw, 0.9rem)',
+            color: statPoints > 0 ? '#fde68a' : 'rgba(255,255,255,0.6)',
+            background: 'rgba(0,0,0,0.65)',
+            border: `1px solid ${statPoints > 0 ? '#facc15' : 'rgba(255,255,255,0.2)'}`,
+          }}
+        >
+          Stat Points: {statPoints}
+        </div>
+      </Tooltip>
+    </div>
+  )
+}
+
 /* ─── One card slot (attack or defense) ───────────────────────────── */
-function MatSlot({ rect, card, zone, index, canPlace, onCardClick, onEmptyClick, onHover }) {
+function MatSlot({
+  rect, card, zone, index, canPlace, onCardClick, onDropCard,
+  canDrag, onCardDragStart, onCardDragEnd, onContext, glow,
+}) {
   const style = box(rect)
 
   if (card) {
     return (
       <div style={style}>
-        <Card cardData={card} size="fill" onClick={onCardClick} onHover={onHover} />
+        <Card
+          cardData={card}
+          size="fill"
+          onClick={onCardClick}
+          draggable={canDrag}
+          onDragStart={() => onCardDragStart?.(card, zone, index)}
+          onDragEnd={onCardDragEnd}
+          onContextMenu={onContext ? (c, e) => onContext(c, zone, e) : undefined}
+          glow={glow}
+        />
       </div>
     )
   }
@@ -224,8 +336,9 @@ function MatSlot({ rect, card, zone, index, canPlace, onCardClick, onEmptyClick,
   return (
     <Tooltip content={tip} side="top">
       <div
-        onClick={canPlace ? onEmptyClick : undefined}
-        className={canPlace ? 'cursor-pointer animate-pulse' : ''}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); onDropCard?.() }}
+        className={canPlace ? 'animate-pulse' : ''}
         style={{
           ...style,
           borderRadius: '8%',
@@ -285,7 +398,7 @@ function DeckPile({ count, canDraw, onClick }) {
 }
 
 /* ─── Discard pile ────────────────────────────────────────────────── */
-function DiscardPile({ cards, onHover }) {
+function DiscardPile({ cards, onCardClick, onDropCard, dropActive }) {
   const top = cards[cards.length - 1] ?? null
   const tip = (
     <div>
@@ -301,9 +414,15 @@ function DiscardPile({ cards, onHover }) {
   return (
     <Tooltip content={tip} side="top">
       <div
-        style={box(ZONES.discard)}
-        onMouseEnter={() => top && onHover?.(top)}
-        onMouseLeave={() => onHover?.(null)}
+        style={{
+          ...box(ZONES.discard),
+          cursor: top ? 'pointer' : 'default',
+          borderRadius: '8%',
+          boxShadow: dropActive ? '0 0 0 0.35cqw #facc15, 0 0 1.5cqw #facc15' : 'none',
+        }}
+        onClick={() => top && onCardClick?.(top)}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); onDropCard?.() }}
       >
         {top && (
           <img
@@ -339,17 +458,25 @@ export default function PlayerMat({
   canDraw     = false,
   onDeckClick,
   placeZone   = null,
-  onSlotClick,
-  onMatCardClick,
-  onHover,
+  onSlotDrop,
+  onCardClick,
+  canDragMat   = false,
+  onMatDragStart,
+  onMatDragEnd,
+  onDiscardDrop,
+  discardActive = false,
+  onCardContext,
+  glowIds      = {},
+  controls     = null,
 }) {
   const info = POKEMON_DISPLAY[pokemonId] ?? POKEMON_DISPLAY.charizard
 
   const {
-    hp = 20, maxHp = 30, ep = 5, ap = 5, level = 0,
+    hp = 20, maxHp = 30, ep = 5, ap = 5, level = 0, statPoints = 0,
     stats = {}, mat = {}, discard = [], deckCount = 0,
     statusEffects = {}, tokens = {},
   } = playerState
+  const blazeOn = isBlazeActive(pokemonId, hp, maxHp)
 
   const statusObj = statusEffects instanceof Map
     ? Object.fromEntries(statusEffects)
@@ -385,7 +512,16 @@ export default function PlayerMat({
       />
 
       {/* ── Info-tip zones over printed parts of the mat ── */}
-      <Tooltip content={<Tip title={`${info.passive} (Passive)`} colour={info.colour}>{info.passiveDesc}</Tip>} side="right" maxW={260}>
+      <Tooltip content={<Tip title={`${info.passive} (Passive)`} colour={info.colour}>
+        {info.passiveDesc}
+        {pokemonId === 'charizard' && (
+          <div className="mt-1 font-bold" style={{ color: blazeOn ? BONUS_COLOUR.blaze : '#9ca3af' }}>
+            {blazeOn
+              ? `Blaze is ACTIVE: Fire moves deal +${BLAZE_BONUS} damage (HP ${hp} is at or below 1/4 of ${maxHp}).`
+              : `Blaze is not active: HP ${hp} is above 1/4 of ${maxHp}.`}
+          </div>
+        )}
+      </Tip>} side="right" maxW={260}>
         <div style={box(ZONES.passive)} />
       </Tooltip>
 
@@ -416,7 +552,7 @@ export default function PlayerMat({
                 <div className="text-[10px] leading-snug">
                   Current bonus: <span className="text-green-300 font-bold">+{thresholdBonus(v)}</span>
                   <br />
-                  <span className="text-white/60">0–1: +0 · 2–3: +1 · 4–5: +2 · 6: +4 (max)</span>
+                  <span className="text-white/60">{THRESHOLD_TEXT}</span>
                 </div>
               </div>
             }
@@ -434,7 +570,7 @@ export default function PlayerMat({
             <div className="font-bold text-white mb-1">Level {lvl} / 8</div>
             <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
               <li>• Everyone starts at Level 0 (max Level 8)</li>
-              <li>• Leveling up costs EP + 5 AP (Rare Candy: 5 EP and 5 AP)</li>
+              <li>• Leveling up costs <b>5 EP and 5 AP</b></li>
               <li>• Each level up heals <b>3 HP</b> (cannot exceed max HP)</li>
               <li>• Levels 1–4: <b>2 stat points</b> per level</li>
               <li>• Levels 5–8: <b>1 stat point</b> per level</li>
@@ -476,7 +612,7 @@ export default function PlayerMat({
               maxW={240}
               content={<Tip title={`${STATUS_DETAILS[s].label}${statusObj[s] > 1 ? ` ×${statusObj[s]}` : ''}`}>{STATUS_DETAILS[s].desc}</Tip>}
             >
-              <div style={{ width: '18%', aspectRatio: '1 / 1' }}>
+              <div style={{ width: '30%', aspectRatio: '1 / 1' }}>
                 <TokenBadge tokenId={s} size="100%" count={statusObj[s]} />
               </div>
             </Tooltip>
@@ -490,7 +626,7 @@ export default function PlayerMat({
                 maxW={240}
                 content={<Tip title={`${td?.label ?? id}${n > 1 ? ` ×${n}` : ''}`}>{td?.desc ?? ''}</Tip>}
               >
-                <div style={{ width: '18%', aspectRatio: '1 / 1' }}>
+                <div style={{ width: '30%', aspectRatio: '1 / 1' }}>
                   <TokenBadge tokenId={id} size="100%" count={n} />
                 </div>
               </Tooltip>
@@ -508,9 +644,13 @@ export default function PlayerMat({
           zone="attack"
           index={i}
           canPlace={placeZone === 'attack'}
-          onCardClick={(c) => onMatCardClick?.(c, 'attack')}
-          onEmptyClick={() => onSlotClick?.('attack', i)}
-          onHover={onHover}
+          onCardClick={onCardClick}
+          onDropCard={() => onSlotDrop?.('attack', i)}
+          canDrag={canDragMat}
+          onCardDragStart={onMatDragStart}
+          onCardDragEnd={onMatDragEnd}
+          onContext={onCardContext}
+          glow={card ? glowIds[card.id] : null}
         />
       ))}
 
@@ -523,15 +663,19 @@ export default function PlayerMat({
           zone="defense"
           index={i}
           canPlace={placeZone === 'defense'}
-          onCardClick={(c) => onMatCardClick?.(c, 'defense')}
-          onEmptyClick={() => onSlotClick?.('defense', i)}
-          onHover={onHover}
+          onCardClick={onCardClick}
+          onDropCard={() => onSlotDrop?.('defense', i)}
+          canDrag={canDragMat}
+          onCardDragStart={onMatDragStart}
+          onCardDragEnd={onMatDragEnd}
+          onContext={onCardContext}
+          glow={card ? glowIds[card.id] : null}
         />
       ))}
 
       {/* ── Deck + discard on their printed outlines ── */}
       <DeckPile count={deckCount} canDraw={canDraw} onClick={onDeckClick} />
-      <DiscardPile cards={discard} onHover={onHover} />
+      <DiscardPile cards={discard} onCardClick={onCardClick} onDropCard={onDiscardDrop} dropActive={discardActive} />
 
       {/* ── EP / AP dials resting on the rectangular points zone ── */}
       <div
@@ -543,6 +687,27 @@ export default function PlayerMat({
         <ResourceDial pokemonId={pokemonId} type="ep" value={ep} />
         <ResourceDial pokemonId={pokemonId} type="ap" value={ap} />
       </div>
+
+      {/* ── Level Up / Stat Points / "+" buttons: just outside the mat's right edge ── */}
+      {controls && (
+        <>
+          {STAT_ROWS.map(row => (
+            <StatPlusButton
+              key={row.key}
+              row={row}
+              value={Math.max(0, Math.min(6, stats[row.key] ?? 0))}
+              state={controls.addStat(row.key)}
+              onClick={() => controls.onAddStat(row.key)}
+            />
+          ))}
+          <LevelUpBox
+            level={lvl}
+            statPoints={statPoints}
+            state={controls.levelUp}
+            onClick={controls.onLevelUp}
+          />
+        </>
+      )}
     </div>
   )
 }

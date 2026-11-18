@@ -1,71 +1,94 @@
 {
   "_meta": {
-    "version": "1.0.0",
-    "description": "Pokémon Arena! card registry — every playable card mapped to its game stats, typing, AP cost, base damage/block, effect keywords, and optimized WebP image path.",
-    "cardTypes": ["attack", "specialAttack", "defense", "specialDefense", "item"],
-    "statUsed": {
-      "attack": "Uses Atk stat (attacker) vs Def stat (defender)",
-      "specialAttack": "Uses SpAtk stat (attacker) vs SpDef stat (defender)",
-      "defense": "Uses Def stat",
-      "specialDefense": "Uses SpDef stat"
-    }
+    "version": "2.0.0",
+    "description": "Pokémon Arena! card registry — values transcribed from the printed cards. effect is the exact printed text; effectKeywords lists the colored words that get hover tooltips.",
+    "cardTypes": [
+      "attack",
+      "specialAttack",
+      "defense",
+      "specialDefense",
+      "item"
+    ]
   },
-
   "charizardsCards": {
     "aerialAce": {
       "id": "aerialAce",
       "name": "Aerial Ace",
-      "cardType": "attack",
+      "cardType": "defense",
       "typing": "flying",
-      "apCost": 2,
-      "epCost": 0,
-      "stat": "attack",
-      "baseDamage": 4,
-      "baseBlock": 0,
-      "effect": "This move never misses. Ignores evasion modifiers.",
-      "keywords": ["never misses", "ignore evasion"],
+      "apCost": 5,
+      "stat": "defense",
+      "baseDamage": 0,
+      "baseBlock": 2,
+      "effect": "Reduce the incoming damage by 1 if the target's attack cost 5 or more AP",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/aerialAce.webp"
     },
     "airCutter": {
       "id": "airCutter",
       "name": "Air Cutter",
-      "cardType": "specialAttack",
+      "cardType": "attack",
       "typing": "flying",
-      "apCost": 2,
-      "epCost": 0,
-      "stat": "specialAttack",
-      "baseDamage": 4,
+      "apCost": 5,
+      "stat": "attack",
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "High critical-hit ratio.",
-      "keywords": ["high crit"],
+      "effect": "Deal 4 damage instead if your target has more than 5 EP",
+      "effectKeywords": [
+        {
+          "term": "EP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/airCutter.webp"
     },
     "airSlash": {
       "id": "airSlash",
       "name": "Air Slash",
-      "cardType": "specialAttack",
+      "cardType": "attack",
       "typing": "flying",
-      "apCost": 2,
-      "epCost": 0,
-      "stat": "specialAttack",
-      "baseDamage": 5,
+      "apCost": 4,
+      "stat": "attack",
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "30% chance to inflict Confusion on the target.",
-      "keywords": ["inflict confusion", "chance"],
+      "effect": "If this move has a type advantage, apply Bleed",
+      "effectKeywords": [
+        {
+          "term": "type advantage",
+          "kind": "other"
+        },
+        {
+          "term": "Bleed",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/airSlash.webp"
     },
     "blastBurn": {
       "id": "blastBurn",
       "name": "Blast Burn",
-      "cardType": "specialAttack",
+      "cardType": "specialDefense",
       "typing": "fire",
-      "apCost": 4,
-      "epCost": 0,
-      "stat": "specialAttack",
-      "baseDamage": 9,
-      "baseBlock": 0,
-      "effect": "Powerful fire attack. User must skip their next attack phase after use.",
-      "keywords": ["skip next attack", "recharge"],
+      "apCost": 6,
+      "stat": "specialDefense",
+      "baseDamage": 0,
+      "baseBlock": 3,
+      "effect": "If this move has a type advantage, it costs 4 AP instead",
+      "effectKeywords": [
+        {
+          "term": "type advantage",
+          "kind": "other"
+        },
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/blastBurn.webp"
     },
     "dragonClaw": {
@@ -73,41 +96,52 @@
       "name": "Dragon Claw",
       "cardType": "attack",
       "typing": "dragon",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "attack",
-      "baseDamage": 5,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "No additional effect.",
-      "keywords": [],
+      "effect": "Remove all Defense and Attack Boost tokens from the target when dealing damage",
+      "effectKeywords": [
+        {
+          "term": "Defense",
+          "kind": "token"
+        },
+        {
+          "term": "Attack Boost",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/dragonClaw.webp"
     },
     "dragonPulse": {
       "id": "dragonPulse",
       "name": "Dragon Pulse",
-      "cardType": "specialAttack",
+      "cardType": "defense",
       "typing": "dragon",
-      "apCost": 2,
-      "epCost": 0,
-      "stat": "specialAttack",
-      "baseDamage": 5,
-      "baseBlock": 0,
-      "effect": "No additional effect.",
-      "keywords": [],
+      "apCost": 5,
+      "stat": "defense",
+      "baseDamage": 0,
+      "baseBlock": 2,
+      "effect": "You deal 1 damage back to the Pokemon attacking you",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/charizardsCards/dragonPulse.webp"
     },
     "ember": {
       "id": "ember",
       "name": "Ember",
-      "cardType": "attack",
+      "cardType": "specialAttack",
       "typing": "fire",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "attack",
-      "baseDamage": 3,
+      "apCost": 4,
+      "stat": "specialAttack",
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "10% chance to inflict Burn on the target.",
-      "keywords": ["inflict burn", "chance"],
+      "effect": "You may spend 2 additional AP to choose which defense move your target uses",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/ember.webp"
     },
     "fireBlast": {
@@ -115,13 +149,21 @@
       "name": "Fire Blast",
       "cardType": "specialAttack",
       "typing": "fire",
-      "apCost": 3,
-      "epCost": 0,
+      "apCost": 7,
       "stat": "specialAttack",
-      "baseDamage": 7,
+      "baseDamage": 4,
       "baseBlock": 0,
-      "effect": "10% chance to inflict Burn on the target.",
-      "keywords": ["inflict burn", "chance"],
+      "effect": "If you used a Flying type move before this move, apply Burn to target",
+      "effectKeywords": [
+        {
+          "term": "Flying",
+          "kind": "type"
+        },
+        {
+          "term": "Burn",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/fireBlast.webp"
     },
     "fireSpin": {
@@ -129,13 +171,21 @@
       "name": "Fire Spin",
       "cardType": "attack",
       "typing": "fire",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "attack",
       "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "Traps the target, dealing 1 damage during their upkeep for 2 turns.",
-      "keywords": ["trap", "upkeep damage", "multi-turn"],
+      "effect": "You may spend 3 additional AP to heal 2 HP",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        },
+        {
+          "term": "HP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/fireSpin.webp"
     },
     "flameCharge": {
@@ -143,13 +193,17 @@
       "name": "Flame Charge",
       "cardType": "attack",
       "typing": "fire",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 4,
       "stat": "attack",
-      "baseDamage": 3,
+      "baseDamage": 1,
       "baseBlock": 0,
-      "effect": "Grants the user 1 Attack Boost token after dealing damage.",
-      "keywords": ["grant attack boost", "token"],
+      "effect": "Gain 3 Attack Boost tokens",
+      "effectKeywords": [
+        {
+          "term": "Attack Boost",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/flameCharge.webp"
     },
     "flamethrower": {
@@ -157,27 +211,35 @@
       "name": "Flamethrower",
       "cardType": "specialAttack",
       "typing": "fire",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "specialAttack",
-      "baseDamage": 6,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "10% chance to inflict Burn on the target.",
-      "keywords": ["inflict burn", "chance"],
+      "effect": "If the target is Burned, deal 4 damage instead",
+      "effectKeywords": [
+        {
+          "term": "Burned",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/flamethrower.webp"
     },
     "fly": {
       "id": "fly",
       "name": "Fly",
-      "cardType": "attack",
+      "cardType": "defense",
       "typing": "flying",
-      "apCost": 2,
-      "epCost": 0,
-      "stat": "attack",
-      "baseDamage": 5,
-      "baseBlock": 0,
-      "effect": "User becomes airborne this turn. Incoming attacks deal 2 less damage until the user's next turn.",
-      "keywords": ["airborne", "reduce incoming damage"],
+      "apCost": 6,
+      "stat": "defense",
+      "baseDamage": 0,
+      "baseBlock": 3,
+      "effect": "If you use your Defense stat to defend against damage, gain an AP Boost token",
+      "effectKeywords": [
+        {
+          "term": "AP Boost",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/fly.webp"
     },
     "heatWave": {
@@ -185,13 +247,21 @@
       "name": "Heat Wave",
       "cardType": "specialAttack",
       "typing": "fire",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "specialAttack",
-      "baseDamage": 6,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "10% chance to inflict Burn on the target.",
-      "keywords": ["inflict burn", "chance"],
+      "effect": "If the target has at least 1 Grass type move on their mat, apply Burn",
+      "effectKeywords": [
+        {
+          "term": "Grass",
+          "kind": "type"
+        },
+        {
+          "term": "Burn",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/heatWave.webp"
     },
     "hurricane": {
@@ -199,86 +269,120 @@
       "name": "Hurricane",
       "cardType": "specialAttack",
       "typing": "flying",
-      "apCost": 3,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "specialAttack",
-      "baseDamage": 7,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "30% chance to inflict Confusion on the target.",
-      "keywords": ["inflict confusion", "chance"],
+      "effect": "If the target has any status effects or tokens, apply Confusion to them",
+      "effectKeywords": [
+        {
+          "term": "status effects",
+          "kind": "other"
+        },
+        {
+          "term": "tokens",
+          "kind": "other"
+        },
+        {
+          "term": "Confusion",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/hurricane.webp"
     },
     "overheat": {
       "id": "overheat",
       "name": "Overheat",
-      "cardType": "specialAttack",
+      "cardType": "specialDefense",
       "typing": "fire",
-      "apCost": 3,
-      "epCost": 0,
-      "stat": "specialAttack",
-      "baseDamage": 8,
-      "baseBlock": 0,
-      "effect": "After use, the user's Special Attack stat is reduced by 2 until end of battle.",
-      "keywords": ["self-debuff", "reduce sp atk"],
+      "apCost": 5,
+      "stat": "specialDefense",
+      "baseDamage": 0,
+      "baseBlock": 2,
+      "effect": "The target's Sp Atk stat bonus does not apply when blocked by this move",
+      "effectKeywords": [
+        {
+          "term": "Sp Atk",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/overheat.webp"
     },
     "willOWisp": {
       "id": "willOWisp",
       "name": "Will-O-Wisp",
-      "cardType": "attack",
+      "cardType": "specialDefense",
       "typing": "fire",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "attack",
+      "apCost": 4,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Inflicts Burn on the target. Deals no base damage.",
-      "keywords": ["inflict burn", "no damage", "status"],
+      "baseBlock": 1,
+      "effect": "Applies Burn to the target if their attack made physical contact",
+      "effectKeywords": [
+        {
+          "term": "Burn",
+          "kind": "status"
+        },
+        {
+          "term": "physical",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/charizardsCards/willOWisp.webp"
     }
   },
-
   "gengarsCards": {
     "acidSpray": {
       "id": "acidSpray",
       "name": "Acid Spray",
       "cardType": "specialAttack",
       "typing": "poison",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "specialAttack",
       "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "Reduces the target's Special Defense stat by 2 until end of battle.",
-      "keywords": ["reduce sp def", "debuff"],
+      "effect": "Apply Poisoned if the target successfully dealt 3 or more damage last turn",
+      "effectKeywords": [
+        {
+          "term": "Poisoned",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/acidSpray.webp"
     },
     "confuseRay": {
       "id": "confuseRay",
       "name": "Confuse Ray",
-      "cardType": "specialAttack",
+      "cardType": "defense",
       "typing": "ghost",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "apCost": 4,
+      "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Inflicts Confusion on the target. Deals no base damage.",
-      "keywords": ["inflict confusion", "no damage", "status"],
+      "baseBlock": 1,
+      "effect": "The attacking Pokemon takes 1 of the damage points that would go to Gengar, and applies it to themself (if there is more than 1 damage being dealt)",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/gengarsCards/confuseRay.webp"
     },
     "curse": {
       "id": "curse",
       "name": "Curse",
-      "cardType": "specialAttack",
+      "cardType": "defense",
       "typing": "ghost",
-      "apCost": 2,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "apCost": 6,
+      "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Gengar pays 1 HP to place a Curse token on the target, inflicting 1 damage during their upkeep each turn until cured.",
-      "keywords": ["curse token", "upkeep damage", "self-cost"],
+      "baseBlock": 2,
+      "effect": "The target cannot use their passive ability during their next upkeep phase. (This ability cannot be used twice in a row)",
+      "effectKeywords": [
+        {
+          "term": "passive ability",
+          "kind": "other"
+        },
+        {
+          "term": "upkeep phase",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/curse.webp"
     },
     "darkPulse": {
@@ -286,27 +390,35 @@
       "name": "Dark Pulse",
       "cardType": "specialAttack",
       "typing": "dark",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 7,
       "stat": "specialAttack",
-      "baseDamage": 5,
+      "baseDamage": 4,
       "baseBlock": 0,
-      "effect": "30% chance to inflict Confusion on the target.",
-      "keywords": ["inflict confusion", "chance"],
+      "effect": "If successfully dealt 4 or more damage with this move, you cannot attack using moves that cost 5 or more AP on your next turn",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/darkPulse.webp"
     },
     "hex": {
       "id": "hex",
       "name": "Hex",
-      "cardType": "specialAttack",
+      "cardType": "attack",
       "typing": "ghost",
-      "apCost": 2,
-      "epCost": 0,
-      "stat": "specialAttack",
-      "baseDamage": 4,
+      "apCost": 5,
+      "stat": "attack",
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "Deals double base damage if the target is afflicted with a status effect.",
-      "keywords": ["double damage", "status synergy"],
+      "effect": "If the target has a status effect, this move does 4 damage instead",
+      "effectKeywords": [
+        {
+          "term": "status effect",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/hex.webp"
     },
     "lick": {
@@ -314,41 +426,57 @@
       "name": "Lick",
       "cardType": "attack",
       "typing": "ghost",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 4,
       "stat": "attack",
       "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "30% chance to inflict Paralysis on the target.",
-      "keywords": ["inflict paralysis", "chance"],
+      "effect": "If the user defended with a Normal type move, apply Paralysis",
+      "effectKeywords": [
+        {
+          "term": "Normal",
+          "kind": "type"
+        },
+        {
+          "term": "Paralysis",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/lick.webp"
     },
     "nastyPlot": {
       "id": "nastyPlot",
       "name": "Nasty Plot",
-      "cardType": "specialAttack",
+      "cardType": "defense",
       "typing": "dark",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "apCost": 6,
+      "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Raises the user's Special Attack stat by 2. Deals no damage.",
-      "keywords": ["raise sp atk", "buff", "no damage"],
+      "baseBlock": 3,
+      "effect": "You gain 2 Attack Boost tokens",
+      "effectKeywords": [
+        {
+          "term": "Attack Boost",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/nastyPlot.webp"
     },
     "perishSong": {
       "id": "perishSong",
       "name": "Perish Song",
-      "cardType": "specialAttack",
-      "typing": "ghost",
-      "apCost": 3,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "cardType": "specialDefense",
+      "typing": "normal",
+      "apCost": 6,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Both Pokémon faint after 3 turns unless they switch. In this game, both players take 3 damage at the start of their upkeep for 3 turns.",
-      "keywords": ["countdown", "upkeep damage", "mutual damage"],
+      "baseBlock": 2,
+      "effect": "Whenever this move is used again, everyone loses 4 AP. Resets after use",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/perishSong.webp"
     },
     "poisonJab": {
@@ -356,13 +484,21 @@
       "name": "Poison Jab",
       "cardType": "attack",
       "typing": "poison",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "attack",
-      "baseDamage": 5,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "30% chance to inflict Poison on the target.",
-      "keywords": ["inflict poison", "chance"],
+      "effect": "If you did damage with your Atk stat, apply Poisoned to the target",
+      "effectKeywords": [
+        {
+          "term": "Atk",
+          "kind": "other"
+        },
+        {
+          "term": "Poisoned",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/poisonJab.webp"
     },
     "shadowBall": {
@@ -370,13 +506,17 @@
       "name": "Shadow Ball",
       "cardType": "specialAttack",
       "typing": "ghost",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "specialAttack",
-      "baseDamage": 6,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "20% chance to reduce the target's Special Defense by 1.",
-      "keywords": ["reduce sp def", "chance"],
+      "effect": "The defending Pokemon's Sp Def stat does not apply when blocking this attack",
+      "effectKeywords": [
+        {
+          "term": "Sp Def",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/shadowBall.webp"
     },
     "shadowClaw": {
@@ -384,13 +524,17 @@
       "name": "Shadow Claw",
       "cardType": "attack",
       "typing": "ghost",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 7,
       "stat": "attack",
-      "baseDamage": 5,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "High critical-hit ratio.",
-      "keywords": ["high crit"],
+      "effect": "If the target has 3 or less AP remaining, deal 2 extra damage",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/shadowClaw.webp"
     },
     "shadowPunch": {
@@ -398,13 +542,17 @@
       "name": "Shadow Punch",
       "cardType": "attack",
       "typing": "ghost",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 4,
       "stat": "attack",
-      "baseDamage": 4,
+      "baseDamage": 1,
       "baseBlock": 0,
-      "effect": "This move never misses. Ignores evasion modifiers.",
-      "keywords": ["never misses", "ignore evasion"],
+      "effect": "If the target doesn't have any stat points in Def, this attack does 3 damage instead",
+      "effectKeywords": [
+        {
+          "term": "Def",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/shadowPunch.webp"
     },
     "sludgeBomb": {
@@ -412,13 +560,21 @@
       "name": "Sludge Bomb",
       "cardType": "specialAttack",
       "typing": "poison",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "specialAttack",
-      "baseDamage": 5,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "30% chance to inflict Poison on the target.",
-      "keywords": ["inflict poison", "chance"],
+      "effect": "If this move has a type advantage, apply Poisoned to the target",
+      "effectKeywords": [
+        {
+          "term": "type advantage",
+          "kind": "other"
+        },
+        {
+          "term": "Poisoned",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/sludgeBomb.webp"
     },
     "sludgeWave": {
@@ -426,72 +582,89 @@
       "name": "Sludge Wave",
       "cardType": "specialAttack",
       "typing": "poison",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "specialAttack",
-      "baseDamage": 6,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "10% chance to inflict Poison on the target.",
-      "keywords": ["inflict poison", "chance"],
+      "effect": "If this move is used while the defender is Poisoned, gain an AP and EP Boost token",
+      "effectKeywords": [
+        {
+          "term": "Poisoned",
+          "kind": "status"
+        },
+        {
+          "term": "AP",
+          "kind": "token"
+        },
+        {
+          "term": "EP Boost",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/gengarsCards/sludgeWave.webp"
     },
-    "taunt_gengar": {
-      "id": "taunt_gengar",
+    "taunt": {
+      "id": "taunt",
       "name": "Taunt",
-      "cardType": "attack",
+      "cardType": "specialDefense",
       "typing": "dark",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "attack",
+      "apCost": 4,
+      "stat": "specialDefense",
       "baseDamage": 0,
       "baseBlock": 0,
-      "effect": "Forces the target to only use attack moves for 2 turns. They cannot use defense cards during this time.",
-      "keywords": ["taunt", "prevent defense", "forced attack"],
+      "effect": "Using this move guarantees that the target cannot defend on their next turn",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/gengarsCards/taunt.webp"
     },
     "toxicSpikes": {
       "id": "toxicSpikes",
       "name": "Toxic Spikes",
-      "cardType": "specialAttack",
+      "cardType": "specialDefense",
       "typing": "poison",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "apCost": 4,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Places a Toxic Spikes hazard. The opponent takes 1 Poison damage at the start of each of their upkeeps until cured.",
-      "keywords": ["hazard", "poison", "upkeep damage"],
+      "baseBlock": 1,
+      "effect": "When this move is used again, in succession, it defends +1 more each time (up to 3)",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/gengarsCards/toxicSpikes.webp"
     }
   },
-
   "pikachusCards": {
     "agility": {
       "id": "agility",
       "name": "Agility",
       "cardType": "specialAttack",
       "typing": "psychic",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 4,
       "stat": "specialAttack",
-      "baseDamage": 0,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "Grants the user 2 AP Boost tokens. Deals no damage.",
-      "keywords": ["grant ap boost", "token", "no damage"],
+      "effect": "Your next attack move costs 1 less AP",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/agility.webp"
     },
     "charge": {
       "id": "charge",
       "name": "Charge",
-      "cardType": "specialAttack",
+      "cardType": "specialDefense",
       "typing": "electric",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "apCost": 6,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Grants the user 1 Attack Boost token. The next Electric-type attack the user makes deals 1 extra damage.",
-      "keywords": ["grant attack boost", "token", "electric synergy"],
+      "baseBlock": 3,
+      "effect": "If used again before any other defense move, increase your SP DEF stat by 2 points",
+      "effectKeywords": [
+        {
+          "term": "SP DEF",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/charge.webp"
     },
     "chargeBeam": {
@@ -499,41 +672,65 @@
       "name": "Charge Beam",
       "cardType": "specialAttack",
       "typing": "electric",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "specialAttack",
-      "baseDamage": 4,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "70% chance to raise the user's Special Attack by 1 after dealing damage.",
-      "keywords": ["raise sp atk", "buff", "chance"],
+      "effect": "Raise your SP ATK by 4 points until your next attack. Cannot use this effect twice in a row",
+      "effectKeywords": [
+        {
+          "term": "SP ATK",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/chargeBeam.webp"
     },
     "charm": {
       "id": "charm",
       "name": "Charm",
-      "cardType": "specialAttack",
+      "cardType": "defense",
       "typing": "fairy",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "apCost": 4,
+      "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Reduces the target's Attack stat by 2. Deals no damage.",
-      "keywords": ["reduce atk", "debuff", "no damage"],
+      "baseBlock": 1,
+      "effect": "The target gains an Attack Drain and a Defense Drain token",
+      "effectKeywords": [
+        {
+          "term": "Attack Drain",
+          "kind": "token"
+        },
+        {
+          "term": "Defense Drain",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/charm.webp"
     },
     "electricTerrain": {
       "id": "electricTerrain",
       "name": "Electric Terrain",
-      "cardType": "specialAttack",
+      "cardType": "specialDefense",
       "typing": "electric",
-      "apCost": 2,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "apCost": 8,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Sets Electric Terrain for 3 turns. While active, all Electric-type moves deal 1 extra damage and Sleep cannot be inflicted.",
-      "keywords": ["terrain", "electric boost", "prevent sleep"],
+      "baseBlock": 4,
+      "effect": "Paralyze yourself. While paralyzed, this move ignores paralysis' effect and this move costs 5 AP instead",
+      "effectKeywords": [
+        {
+          "term": "Paralyze",
+          "kind": "status"
+        },
+        {
+          "term": "paralyzed",
+          "kind": "status"
+        },
+        {
+          "term": "paralysis'",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/electricTerrain.webp"
     },
     "electroBall": {
@@ -541,13 +738,17 @@
       "name": "Electro Ball",
       "cardType": "specialAttack",
       "typing": "electric",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "specialAttack",
-      "baseDamage": 5,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "Deals 1 extra damage if the user has at least 1 AP Boost token active.",
-      "keywords": ["ap synergy", "conditional bonus"],
+      "effect": "You deal +1 damage with this attack if you have a higher SP ATK stat than your target",
+      "effectKeywords": [
+        {
+          "term": "SP ATK",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/electroBall.webp"
     },
     "ironTail": {
@@ -555,13 +756,21 @@
       "name": "Iron Tail",
       "cardType": "attack",
       "typing": "steel",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "attack",
-      "baseDamage": 5,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "30% chance to reduce the target's Defense stat by 1.",
-      "keywords": ["reduce def", "debuff", "chance"],
+      "effect": "If the target is paralyzed, they gain a Defense Drain token",
+      "effectKeywords": [
+        {
+          "term": "paralyzed",
+          "kind": "status"
+        },
+        {
+          "term": "Defense Drain",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/ironTail.webp"
     },
     "lightScreen": {
@@ -569,13 +778,17 @@
       "name": "Light Screen",
       "cardType": "specialDefense",
       "typing": "psychic",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 3,
-      "effect": "Blocks 3 damage from Special Attack moves. After blocking, grants the user 1 EP Boost token.",
-      "keywords": ["block special attack", "grant ep boost", "token"],
+      "baseBlock": 2,
+      "effect": "SP ATK stats from the target do not apply when defending with this move",
+      "effectKeywords": [
+        {
+          "term": "SP ATK",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/lightScreen.webp"
     },
     "nuzzle": {
@@ -583,13 +796,21 @@
       "name": "Nuzzle",
       "cardType": "attack",
       "typing": "electric",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 4,
       "stat": "attack",
-      "baseDamage": 2,
+      "baseDamage": 0,
       "baseBlock": 0,
-      "effect": "Always inflicts Paralysis on the target.",
-      "keywords": ["inflict paralysis", "guaranteed"],
+      "effect": "Paralyzes the target. If already paralyzed, deal 2 damage instead",
+      "effectKeywords": [
+        {
+          "term": "Paralyzes",
+          "kind": "status"
+        },
+        {
+          "term": "paralyzed",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/nuzzle.webp"
     },
     "playRough": {
@@ -597,13 +818,17 @@
       "name": "Play Rough",
       "cardType": "attack",
       "typing": "fairy",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "attack",
-      "baseDamage": 5,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "10% chance to reduce the target's Attack stat by 1.",
-      "keywords": ["reduce atk", "debuff", "chance"],
+      "effect": "If the target has at least 2 or more stat points in attack, the target gains 2 Attack Drain tokens. Cannot use this ability twice in a row",
+      "effectKeywords": [
+        {
+          "term": "Attack Drain",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/playRough.webp"
     },
     "spark": {
@@ -611,13 +836,17 @@
       "name": "Spark",
       "cardType": "attack",
       "typing": "electric",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "attack",
-      "baseDamage": 4,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "30% chance to inflict Paralysis on the target.",
-      "keywords": ["inflict paralysis", "chance"],
+      "effect": "If the target has no stat points in attack, deal 3 damage instead",
+      "effectKeywords": [
+        {
+          "term": "attack",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/spark.webp"
     },
     "thunderbolt": {
@@ -625,41 +854,48 @@
       "name": "Thunderbolt",
       "cardType": "specialAttack",
       "typing": "electric",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 7,
       "stat": "specialAttack",
-      "baseDamage": 6,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "10% chance to inflict Paralysis on the target.",
-      "keywords": ["inflict paralysis", "chance"],
+      "effect": "Deal 2 extra damage if the target isn't paralyzed",
+      "effectKeywords": [
+        {
+          "term": "paralyzed",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/thunderbolt.webp"
     },
     "thunderWave": {
       "id": "thunderWave",
       "name": "Thunder Wave",
-      "cardType": "specialAttack",
+      "cardType": "defense",
       "typing": "electric",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "apCost": 5,
+      "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Always inflicts Paralysis on the target. Deals no base damage.",
-      "keywords": ["inflict paralysis", "guaranteed", "no damage", "status"],
+      "baseBlock": 2,
+      "effect": "The target must use the same move that is currently being used on their next attack",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/pikachusCards/thunderWave.webp"
     },
     "voltSwitch": {
       "id": "voltSwitch",
-      "name": "Volt Switch",
+      "name": "Volt Swtich",
       "cardType": "specialAttack",
       "typing": "electric",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 7,
       "stat": "specialAttack",
-      "baseDamage": 5,
+      "baseDamage": 4,
       "baseBlock": 0,
-      "effect": "After attacking, the user may draw 1 card for free.",
-      "keywords": ["draw card", "free draw"],
+      "effect": "Gain an AP Boost token and draw a card",
+      "effectKeywords": [
+        {
+          "term": "AP Boost",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/voltSwitch.webp"
     },
     "voltTackle": {
@@ -667,58 +903,76 @@
       "name": "Volt Tackle",
       "cardType": "attack",
       "typing": "electric",
-      "apCost": 3,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "attack",
-      "baseDamage": 7,
+      "baseDamage": 4,
       "baseBlock": 0,
-      "effect": "User takes 2 recoil damage after dealing damage.",
-      "keywords": ["recoil", "self-damage"],
+      "effect": "If the target is paralyzed take 2 recoil damage. If they aren't, deal 2 damage instead and paralyze them",
+      "effectKeywords": [
+        {
+          "term": "paralyzed",
+          "kind": "status"
+        },
+        {
+          "term": "recoil",
+          "kind": "other"
+        },
+        {
+          "term": "paralyze",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/pikachusCards/voltTackle.webp"
     },
     "wildCharge": {
       "id": "wildCharge",
       "name": "Wild Charge",
-      "cardType": "attack",
+      "cardType": "defense",
       "typing": "electric",
-      "apCost": 2,
-      "epCost": 0,
-      "stat": "attack",
-      "baseDamage": 6,
-      "baseBlock": 0,
-      "effect": "User takes 1 recoil damage after dealing damage.",
-      "keywords": ["recoil", "self-damage"],
+      "apCost": 5,
+      "stat": "defense",
+      "baseDamage": 0,
+      "baseBlock": 3,
+      "effect": "If used again before any other defense move, it defends 1 less",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/pikachusCards/wildCharge.webp"
     }
   },
-
   "umbreonsCards": {
     "bite": {
       "id": "bite",
       "name": "Bite",
       "cardType": "attack",
       "typing": "dark",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "attack",
-      "baseDamage": 4,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "30% chance to inflict Confusion on the target.",
-      "keywords": ["inflict confusion", "chance"],
+      "effect": "The target receives an AP Drain token",
+      "effectKeywords": [
+        {
+          "term": "AP Drain",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/bite.webp"
     },
     "calmMind": {
       "id": "calmMind",
       "name": "Calm Mind",
-      "cardType": "specialAttack",
+      "cardType": "defense",
       "typing": "psychic",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "apCost": 6,
+      "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Raises the user's Special Attack and Special Defense each by 1. Deals no damage.",
-      "keywords": ["raise sp atk", "raise sp def", "buff", "no damage"],
+      "baseBlock": 2,
+      "effect": "You gain 2 Attack Boost tokens",
+      "effectKeywords": [
+        {
+          "term": "Attack Boost",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/calmMind.webp"
     },
     "crunch": {
@@ -726,13 +980,17 @@
       "name": "Crunch",
       "cardType": "attack",
       "typing": "dark",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "attack",
-      "baseDamage": 5,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "20% chance to reduce the target's Defense stat by 1.",
-      "keywords": ["reduce def", "debuff", "chance"],
+      "effect": "The target receives a Defense Drain token",
+      "effectKeywords": [
+        {
+          "term": "Defense Drain",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/crunch.webp"
     },
     "foulPlay": {
@@ -740,27 +998,39 @@
       "name": "Foul Play",
       "cardType": "attack",
       "typing": "dark",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "attack",
-      "baseDamage": 5,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "Uses the target's Attack stat instead of Umbreon's own to calculate damage.",
-      "keywords": ["use opponent atk", "reverse stat"],
+      "effect": "When the target is defending, their DEF and SP DEF stats are always swapped",
+      "effectKeywords": [
+        {
+          "term": "DEF",
+          "kind": "other"
+        },
+        {
+          "term": "SP DEF",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/foulPlay.webp"
     },
     "gigaImpact": {
       "id": "gigaImpact",
       "name": "Giga Impact",
-      "cardType": "attack",
+      "cardType": "specialAttack",
       "typing": "normal",
-      "apCost": 4,
-      "epCost": 0,
-      "stat": "attack",
-      "baseDamage": 9,
+      "apCost": 8,
+      "stat": "specialAttack",
+      "baseDamage": 5,
       "baseBlock": 0,
-      "effect": "User must skip their next attack phase after use.",
-      "keywords": ["skip next attack", "recharge"],
+      "effect": "If successfully dealt 4 or more damage, you gain 1 Defense Boost token but cannot attack on your next turn",
+      "effectKeywords": [
+        {
+          "term": "Defense Boost",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/gigaImpact.webp"
     },
     "hyperVoice": {
@@ -768,27 +1038,43 @@
       "name": "Hyper Voice",
       "cardType": "specialAttack",
       "typing": "normal",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "specialAttack",
-      "baseDamage": 5,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "No additional effect.",
-      "keywords": [],
+      "effect": "The user gains an AP and EP Drain token",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        },
+        {
+          "term": "EP",
+          "kind": "resource"
+        },
+        {
+          "term": "Drain",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/hyperVoice.webp"
     },
     "hypnosis": {
       "id": "hypnosis",
       "name": "Hypnosis",
-      "cardType": "specialAttack",
+      "cardType": "defense",
       "typing": "psychic",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "specialAttack",
+      "apCost": 5,
+      "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Inflicts Sleep on the target. Deals no base damage.",
-      "keywords": ["inflict sleep", "guaranteed", "no damage", "status"],
+      "baseBlock": 2,
+      "effect": "The target gains Sleep",
+      "effectKeywords": [
+        {
+          "term": "Sleep",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/hypnosis.webp"
     },
     "knockOff": {
@@ -796,27 +1082,39 @@
       "name": "Knock Off",
       "cardType": "attack",
       "typing": "dark",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 4,
       "stat": "attack",
-      "baseDamage": 3,
+      "baseDamage": 1,
       "baseBlock": 0,
-      "effect": "Removes 1 token from the target (chosen at random). Deals bonus damage if the target has an active token.",
-      "keywords": ["remove token", "bonus damage conditional"],
+      "effect": "If the target doesn't pay you 3 AP, this attack does 3 damage instead",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/knockOff.webp"
     },
     "moonlight": {
       "id": "moonlight",
       "name": "Moonlight",
-      "cardType": "attack",
+      "cardType": "specialDefense",
       "typing": "fairy",
-      "apCost": 2,
-      "epCost": 0,
-      "stat": "attack",
+      "apCost": 4,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Heals the user for 4 HP. Cannot exceed max HP cap.",
-      "keywords": ["heal", "self-heal"],
+      "baseBlock": 1,
+      "effect": "If the target's attack cost more than 5 AP to use, heal 2 HP",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        },
+        {
+          "term": "HP",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/moonlight.webp"
     },
     "razorWind": {
@@ -824,13 +1122,17 @@
       "name": "Razor Wind",
       "cardType": "specialAttack",
       "typing": "normal",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "specialAttack",
-      "baseDamage": 5,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "High critical-hit ratio.",
-      "keywords": ["high crit"],
+      "effect": "If used again before any other attack move, apply Bleed",
+      "effectKeywords": [
+        {
+          "term": "Bleed",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/razorWind.webp"
     },
     "snarl": {
@@ -838,41 +1140,48 @@
       "name": "Snarl",
       "cardType": "specialAttack",
       "typing": "dark",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 7,
       "stat": "specialAttack",
-      "baseDamage": 4,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "Reduces the target's Special Attack stat by 1.",
-      "keywords": ["reduce sp atk", "debuff"],
+      "effect": "On the target's next attack phase, they can't use their SP ATK stat bonus. Cannot use this ability two turns in a row",
+      "effectKeywords": [
+        {
+          "term": "SP ATK",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/snarl.webp"
     },
     "spite": {
       "id": "spite",
       "name": "Spite",
-      "cardType": "attack",
+      "cardType": "defense",
       "typing": "ghost",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "attack",
+      "apCost": 7,
+      "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Reduces the AP cost of the target's last-used move by 1 for the rest of the battle. Deals no damage.",
-      "keywords": ["reduce ap cost", "anti-synergy", "no damage"],
+      "baseBlock": 3,
+      "effect": "The target's next attack or defense costs 2 extra AP",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/spite.webp"
     },
-    "taunt_umbreon": {
-      "id": "taunt_umbreon",
+    "taunt": {
+      "id": "taunt",
       "name": "Taunt",
-      "cardType": "attack",
+      "cardType": "specialDefense",
       "typing": "dark",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "attack",
+      "apCost": 4,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Forces the target to only use attack moves for 2 turns. They cannot use defense cards during this time.",
-      "keywords": ["taunt", "prevent defense", "forced attack"],
+      "baseBlock": 1,
+      "effect": "During your next upkeep phase, ignore any status effects on you",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/umbreonsCards/taunt.webp"
     },
     "throatChop": {
@@ -880,86 +1189,107 @@
       "name": "Throat Chop",
       "cardType": "attack",
       "typing": "dark",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "attack",
-      "baseDamage": 5,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "Target cannot use sound-based moves for 2 turns.",
-      "keywords": ["silence", "prevent sound moves"],
+      "effect": "This move costs 2 less AP if you received more than 2 damage on your last defense",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/throatChop.webp"
     },
     "torment": {
       "id": "torment",
       "name": "Torment",
-      "cardType": "attack",
+      "cardType": "specialDefense",
       "typing": "dark",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "attack",
+      "apCost": 6,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Target cannot use the same attack move twice in a row (like Confusion, but applied by an opponent). Deals no damage.",
-      "keywords": ["prevent repeat move", "anti-repeat", "no damage"],
+      "baseBlock": 3,
+      "effect": "If you have at least 3 stat points in SP DEF, heal 2 HP. Cannot use twice in a row",
+      "effectKeywords": [
+        {
+          "term": "SP DEF",
+          "kind": "other"
+        },
+        {
+          "term": "HP",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/umbreonsCards/torment.webp"
     },
     "toxic": {
       "id": "toxic",
       "name": "Toxic",
-      "cardType": "attack",
+      "cardType": "specialAttack",
       "typing": "poison",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "attack",
-      "baseDamage": 0,
+      "apCost": 5,
+      "stat": "specialAttack",
+      "baseDamage": 1,
       "baseBlock": 0,
-      "effect": "Inflicts Poison on the target. Deals no base damage.",
-      "keywords": ["inflict poison", "guaranteed", "no damage", "status"],
+      "effect": "Apply poison to the target",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/umbreonsCards/toxic.webp"
     }
   },
-
   "generalCards": {
     "copyCat": {
       "id": "copyCat",
-      "name": "Copy Cat",
-      "cardType": "attack",
+      "name": "Copycat",
+      "cardType": "specialDefense",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "attack",
+      "apCost": null,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Copies and uses the last attack move played by the opponent, including its type, base damage, and AP cost.",
-      "keywords": ["copy move", "mimic"],
-      "imagePath": "/assets/optimized/generalCards/copyCat.webp"
+      "baseBlock": null,
+      "effect": "You use the same defense move that was last used by your target. Pay 1 extra AP to use this defense move.",
+      "effectKeywords": [],
+      "note": "AP cost and Defends print as \"?\": it copies the defense card the opponent last used and costs that card's AP + 1 extra AP.",
+      "imagePath": "/assets/optimized/generalCards/copyCat.webp",
+      "copiesLastDefense": true,
+      "extraAp": 1,
+      "variableLabel": "?"
     },
     "defenseCurl": {
       "id": "defenseCurl",
       "name": "Defense Curl",
       "cardType": "defense",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 2,
-      "effect": "Blocks 2 damage. Grants the user 1 Defense Boost token after blocking.",
-      "keywords": ["block", "grant defense boost", "token"],
+      "baseBlock": 3,
+      "effect": "You receive 2 Defense Boost tokens",
+      "effectKeywords": [
+        {
+          "term": "Defense Boost",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/defenseCurl.webp"
     },
     "doubleTeam": {
       "id": "doubleTeam",
       "name": "Double Team",
-      "cardType": "defense",
+      "cardType": "specialDefense",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "defense",
+      "apCost": 4,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 1,
-      "effect": "Blocks 1 damage. Grants the user 1 AP Boost token after use.",
-      "keywords": ["block", "grant ap boost", "token"],
+      "baseBlock": 2,
+      "effect": "The target receives an AP Drain token",
+      "effectKeywords": [
+        {
+          "term": "AP Drain",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/doubleTeam.webp"
     },
     "growl": {
@@ -967,13 +1297,17 @@
       "name": "Growl",
       "cardType": "defense",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 3,
       "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Reduces the target's Attack stat by 1 when played as a defense response. No block value.",
-      "keywords": ["reduce atk", "debuff", "defense response"],
+      "baseBlock": 1,
+      "effect": "The target receives an Attack Drain token",
+      "effectKeywords": [
+        {
+          "term": "Attack Drain",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/growl.webp"
     },
     "headbutt": {
@@ -981,13 +1315,17 @@
       "name": "Headbutt",
       "cardType": "attack",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "attack",
-      "baseDamage": 4,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "30% chance to inflict Confusion on the target.",
-      "keywords": ["inflict confusion", "chance"],
+      "effect": "You may spend 3 additional AP. If you do, the target cannot attack on their next turn unless they pay you the 3 AP back",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/headbutt.webp"
     },
     "hyperBeam": {
@@ -995,13 +1333,12 @@
       "name": "Hyper Beam",
       "cardType": "specialAttack",
       "typing": "normal",
-      "apCost": 4,
-      "epCost": 0,
+      "apCost": 6,
       "stat": "specialAttack",
-      "baseDamage": 9,
+      "baseDamage": 5,
       "baseBlock": 0,
-      "effect": "User must skip their next attack phase after use.",
-      "keywords": ["skip next attack", "recharge"],
+      "effect": "If this attack deals 5 or more total damage, you cannot attack on your next turn",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/generalCards/hyperBeam.webp"
     },
     "leer": {
@@ -1009,27 +1346,30 @@
       "name": "Leer",
       "cardType": "defense",
       "typing": "normal",
-      "apCost": 0,
-      "epCost": 0,
+      "apCost": 3,
       "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Reduces the target's Defense stat by 1 when played as a defense response.",
-      "keywords": ["reduce def", "debuff", "defense response"],
+      "baseBlock": 1,
+      "effect": "The target receives a Defense Drain token",
+      "effectKeywords": [
+        {
+          "term": "Defense Drain",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/leer.webp"
     },
     "psychoShift": {
       "id": "psychoShift",
       "name": "Psycho Shift",
-      "cardType": "specialAttack",
-      "typing": "psychic",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "specialAttack",
-      "baseDamage": 0,
+      "cardType": "attack",
+      "typing": "normal",
+      "apCost": 6,
+      "stat": "attack",
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "Transfers one of the user's active status effects to the target. The user is cured of that effect.",
-      "keywords": ["transfer status", "cure self"],
+      "effect": "Any 1 of your current status effects gets transferred to the target Pokemon. Cannot use this ability two turns in a row",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/generalCards/psychoShift.webp"
     },
     "quickAttack": {
@@ -1037,27 +1377,25 @@
       "name": "Quick Attack",
       "cardType": "attack",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "attack",
-      "baseDamage": 3,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "Always strikes first (priority). Can be played at any point during the attack phase.",
-      "keywords": ["priority", "first strike"],
+      "effect": "This attack always deals at least 1 damage to the target",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/generalCards/quickAttack.webp"
     },
     "refresh": {
       "id": "refresh",
       "name": "Refresh",
-      "cardType": "specialDefense",
+      "cardType": "defense",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
-      "stat": "specialDefense",
+      "apCost": 5,
+      "stat": "defense",
       "baseDamage": 0,
-      "baseBlock": 2,
-      "effect": "Blocks 2 damage. After blocking, the user is cured of one status effect of their choice.",
-      "keywords": ["block", "cure status"],
+      "baseBlock": 1,
+      "effect": "Cures any 1 status effect. Cannot use this ability two turns in a row",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/generalCards/refresh.webp"
     },
     "round": {
@@ -1065,27 +1403,30 @@
       "name": "Round",
       "cardType": "specialAttack",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "specialAttack",
-      "baseDamage": 4,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "No additional effect.",
-      "keywords": [],
+      "effect": "If used again next turn, deal 1 extra damage with the original amount (stacks up to 5 damage max)",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/generalCards/round.webp"
     },
     "scaryFace": {
       "id": "scaryFace",
       "name": "Scary Face",
-      "cardType": "defense",
+      "cardType": "specialDefense",
       "typing": "normal",
-      "apCost": 0,
-      "epCost": 0,
-      "stat": "defense",
+      "apCost": 4,
+      "stat": "specialDefense",
       "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Reduces the target's Attack stat by 2 when played as a defense response.",
-      "keywords": ["reduce atk", "strong debuff", "defense response"],
+      "baseBlock": 2,
+      "effect": "The target receives an EP Drain token",
+      "effectKeywords": [
+        {
+          "term": "EP Drain",
+          "kind": "token"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/scaryFace.webp"
     },
     "scratch": {
@@ -1093,13 +1434,17 @@
       "name": "Scratch",
       "cardType": "attack",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 4,
       "stat": "attack",
-      "baseDamage": 3,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "No additional effect.",
-      "keywords": [],
+      "effect": "Apply Bleed if this attack deals more than 1 damage",
+      "effectKeywords": [
+        {
+          "term": "Bleed",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/scratch.webp"
     },
     "sonicBoom": {
@@ -1107,13 +1452,21 @@
       "name": "Sonic Boom",
       "cardType": "specialAttack",
       "typing": "normal",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "specialAttack",
-      "baseDamage": 4,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "Deals a fixed 4 damage regardless of stat modifiers.",
-      "keywords": ["fixed damage", "ignore stats"],
+      "effect": "If your previously used attack was Normal type, apply Confusion to the target",
+      "effectKeywords": [
+        {
+          "term": "Normal",
+          "kind": "type"
+        },
+        {
+          "term": "Confusion",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/sonicBoom.webp"
     },
     "spitUp": {
@@ -1121,13 +1474,17 @@
       "name": "Spit Up",
       "cardType": "specialAttack",
       "typing": "normal",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 3,
       "stat": "specialAttack",
-      "baseDamage": 5,
+      "baseDamage": 1,
       "baseBlock": 0,
-      "effect": "No additional effect.",
-      "keywords": [],
+      "effect": "If you have at least 1 status effect, deal +2 damage",
+      "effectKeywords": [
+        {
+          "term": "status effect",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/spitUp.webp"
     },
     "swift": {
@@ -1135,13 +1492,21 @@
       "name": "Swift",
       "cardType": "specialAttack",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "specialAttack",
-      "baseDamage": 4,
+      "baseDamage": 3,
       "baseBlock": 0,
-      "effect": "This move never misses. Ignores evasion modifiers.",
-      "keywords": ["never misses", "ignore evasion"],
+      "effect": "Ignore the target's Sp Def stat when doing damage with your Sp Atk stat",
+      "effectKeywords": [
+        {
+          "term": "Sp Def",
+          "kind": "other"
+        },
+        {
+          "term": "Sp Atk",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/swift.webp"
     },
     "tackle": {
@@ -1149,13 +1514,21 @@
       "name": "Tackle",
       "cardType": "attack",
       "typing": "normal",
-      "apCost": 1,
-      "epCost": 0,
+      "apCost": 3,
       "stat": "attack",
-      "baseDamage": 3,
+      "baseDamage": 2,
       "baseBlock": 0,
-      "effect": "No additional effect.",
-      "keywords": [],
+      "effect": "Gain 1 EP Boost token if this move does extra damage with your Atk stat",
+      "effectKeywords": [
+        {
+          "term": "EP Boost",
+          "kind": "token"
+        },
+        {
+          "term": "Atk",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/tackle.webp"
     },
     "takeDown": {
@@ -1163,482 +1536,501 @@
       "name": "Take Down",
       "cardType": "attack",
       "typing": "normal",
-      "apCost": 2,
-      "epCost": 0,
+      "apCost": 5,
       "stat": "attack",
-      "baseDamage": 5,
+      "baseDamage": 4,
       "baseBlock": 0,
-      "effect": "User takes 1 recoil damage after dealing damage.",
-      "keywords": ["recoil", "self-damage"],
+      "effect": "The user always takes 2 recoil damage",
+      "effectKeywords": [
+        {
+          "term": "recoil",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/generalCards/takeDown.webp"
     }
   },
-
   "itemCards": {
     "airBalloon": {
       "id": "airBalloon",
       "name": "Air Balloon",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
       "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "While held, the user is immune to Ground-type moves. Pops (discarded) when the user takes damage.",
-      "keywords": ["immunity", "ground immunity", "consumable on hit"],
+      "category": "STAT",
+      "effect": "Gives you the type advantage with whatever attack move you use this turn",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/itemCards/airBalloon.webp"
     },
     "awakenedAntidote": {
       "id": "awakenedAntidote",
       "name": "Awakened Antidote",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
       "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Cures the target of Sleep and Poison status effects.",
-      "keywords": ["cure sleep", "cure poison"],
+      "category": "CURE",
+      "effect": "Can remove both the Poison and Sleep status effects. This can remove both at the same time",
+      "effectKeywords": [
+        {
+          "term": "Poison",
+          "kind": "status"
+        },
+        {
+          "term": "Sleep",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/awakenedAntidote.webp"
     },
     "bindingBand": {
       "id": "bindingBand",
       "name": "Binding Band",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Trapping moves used by the holder deal 1 extra damage per upkeep tick.",
-      "keywords": ["trap boost", "upkeep damage bonus"],
+      "epCost": 2,
+      "category": "DEF",
+      "effect": "Bleed and Poison effects you apply deal +1 damage",
+      "effectKeywords": [
+        {
+          "term": "Bleed",
+          "kind": "status"
+        },
+        {
+          "term": "Poison",
+          "kind": "status"
+        }
+      ],
+      "held": true,
       "imagePath": "/assets/optimized/itemCards/bindingBand.webp"
     },
     "bleedingParalyzeHeal": {
       "id": "bleedingParalyzeHeal",
       "name": "Bleeding Paralyze Heal",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
       "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Cures the target of Bleed and Paralysis status effects.",
-      "keywords": ["cure bleed", "cure paralysis"],
+      "category": "CURE",
+      "effect": "Can remove both the Bleeding and Paralyzed status effect. This can remove both at the same time",
+      "effectKeywords": [
+        {
+          "term": "Bleeding",
+          "kind": "status"
+        },
+        {
+          "term": "Paralyzed",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/bleedingParalyzeHeal.webp"
     },
     "choiceScarf": {
       "id": "choiceScarf",
       "name": "Choice Scarf",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Grants 2 AP Boost tokens. The holder may only use the first attack move they play this turn for the rest of the battle.",
-      "keywords": ["grant ap boost", "token", "lock move"],
+      "epCost": 0,
+      "category": "ATK",
+      "effect": "Your next attack cost 2 less AP",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/choiceScarf.webp"
     },
     "elixer": {
       "id": "elixer",
       "name": "Elixer",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
       "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Restores 4 AP to the user.",
-      "keywords": ["restore ap"],
+      "category": "TACTICS",
+      "effect": "Gain 5 AP",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/elixer.webp"
     },
     "escapeRope": {
       "id": "escapeRope",
       "name": "Escape Rope",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Can be used during the opponent's attack phase. Negates all damage from the current attack. Can only be used once per game.",
-      "keywords": ["negate damage", "one-time use", "interrupt"],
+      "epCost": 2,
+      "category": "DEF",
+      "effect": "Use when defending. You can evade all damage by using this card",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/itemCards/escapeRope.webp"
     },
     "ether": {
       "id": "ether",
       "name": "Ether",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Restores 2 AP to the user.",
-      "keywords": ["restore ap"],
+      "epCost": 0,
+      "category": "TACTICS",
+      "effect": "Gain 3 AP",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/ether.webp"
     },
     "focusSash": {
       "id": "focusSash",
       "name": "Focus Sash",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "If the holder is at full HP and would be reduced to 0, they survive with 1 HP instead. Single use — discarded after activating.",
-      "keywords": ["survive lethal", "full hp condition", "one-time use"],
+      "epCost": 1,
+      "category": "DEF",
+      "effect": "Use when defending. If you would originally be reduced to 0 HP, survive with 1 HP instead",
+      "effectKeywords": [
+        {
+          "term": "HP",
+          "kind": "resource"
+        }
+      ],
+      "held": true,
       "imagePath": "/assets/optimized/itemCards/focusSash.webp"
     },
     "friendBall": {
       "id": "friendBall",
       "name": "Friend Ball",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
       "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Grants the user 1 EP Boost token.",
-      "keywords": ["grant ep boost", "token"],
+      "category": "TACTICS",
+      "effect": "Gain 1 AP for each active move on your mat",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/friendBall.webp"
     },
     "fullHeal": {
       "id": "fullHeal",
       "name": "Full Heal",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
       "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Removes all status effects from the user.",
-      "keywords": ["cure all status", "full cure"],
+      "category": "CURE",
+      "effect": "Removes all status effects",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/itemCards/fullHeal.webp"
     },
     "greatBall": {
       "id": "greatBall",
       "name": "Great Ball",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Grants the user 1 AP Boost token.",
-      "keywords": ["grant ap boost", "token"],
+      "epCost": 2,
+      "category": "TACTICS",
+      "effect": "Refine 5 cards",
+      "effectKeywords": [
+        {
+          "term": "Refine",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/greatBall.webp"
     },
     "healBall": {
       "id": "healBall",
       "name": "Heal Ball",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Heals the user for 2 HP.",
-      "keywords": ["heal"],
+      "epCost": 2,
+      "category": "TACTICS",
+      "effect": "Remove 1 status effect and heal 2 HP",
+      "effectKeywords": [
+        {
+          "term": "status effect",
+          "kind": "status"
+        },
+        {
+          "term": "HP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/healBall.webp"
     },
     "hm": {
       "id": "hm",
       "name": "HM",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Draw 2 cards immediately. Cannot exceed hand size limit at turn end.",
-      "keywords": ["draw cards"],
+      "epCost": 6,
+      "category": "SEARCH",
+      "effect": "Search your deck for any attack move you want and put it in your hand",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/itemCards/hm.webp"
     },
     "hyperPotion": {
       "id": "hyperPotion",
       "name": "Hyper Potion",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Heals the user for 6 HP. Cannot exceed max HP cap.",
-      "keywords": ["heal"],
+      "epCost": 10,
+      "category": "HEAL",
+      "effect": "Heal 8 HP",
+      "effectKeywords": [
+        {
+          "term": "HP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/hyperPotion.webp"
     },
     "icyBurnHeal": {
       "id": "icyBurnHeal",
       "name": "Icy Burn Heal",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
       "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Cures the target of Burn and Frozen status effects.",
-      "keywords": ["cure burn", "cure frozen"],
+      "category": "CURE",
+      "effect": "Can remove both the Burned and Frozen status effects. This can remove both at the same time",
+      "effectKeywords": [
+        {
+          "term": "Burned",
+          "kind": "status"
+        },
+        {
+          "term": "Frozen",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/icyBurnHeal.webp"
     },
     "laggingTail": {
       "id": "laggingTail",
       "name": "Lagging Tail",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Equip to opponent. The opponent's next attack goes last (loses priority). Discarded after use.",
-      "keywords": ["remove priority", "anti-priority"],
+      "epCost": 3,
+      "category": "ATK",
+      "effect": "Your attack moves cost 1 more AP. Deal +1 extra damage",
+      "effectKeywords": [],
+      "held": true,
       "imagePath": "/assets/optimized/itemCards/laggingTail.webp"
     },
     "leftOvers": {
       "id": "leftOvers",
       "name": "Leftovers",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Heals the user for 1 HP at the start of each of their upkeep phases for 3 turns.",
-      "keywords": ["passive heal", "upkeep heal", "multi-turn"],
+      "epCost": 3,
+      "category": "HEAL",
+      "effect": "During your next 3 upkeep phases, gain 1 HP. Discard after use",
+      "effectKeywords": [
+        {
+          "term": "upkeep phases",
+          "kind": "other"
+        },
+        {
+          "term": "HP",
+          "kind": "resource"
+        }
+      ],
+      "held": true,
       "imagePath": "/assets/optimized/itemCards/leftOvers.webp"
     },
     "luxuryBall": {
       "id": "luxuryBall",
       "name": "Luxury Ball",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Grants the user 1 AP Boost token and 1 EP Boost token.",
-      "keywords": ["grant ap boost", "grant ep boost", "token"],
+      "epCost": 0,
+      "category": "TACTICS",
+      "effect": "Gain 2 EP and 2 AP",
+      "effectKeywords": [
+        {
+          "term": "EP",
+          "kind": "resource"
+        },
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/luxuryBall.webp"
     },
     "masterBall": {
       "id": "masterBall",
       "name": "Master Ball",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 3,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Grants the user 2 AP Boost tokens and 2 EP Boost tokens.",
-      "keywords": ["grant ap boost", "grant ep boost", "token"],
+      "epCost": 4,
+      "category": "LEVEL",
+      "effect": "Instantly level up",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/itemCards/masterBall.webp"
     },
     "pokeBall": {
       "id": "pokeBall",
-      "name": "Poké Ball",
+      "name": "Poke Ball",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
       "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Grants the user 1 AP Boost token.",
-      "keywords": ["grant ap boost", "token"],
+      "category": "TACTICS",
+      "effect": "Return 1 active move from your mat to your hand and draw 1 card",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/itemCards/pokeBall.webp"
-    },
-    "pokemonCardBack": {
-      "id": "pokemonCardBack",
-      "name": "Pokémon Card Back",
-      "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 0,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Card back used as the reverse face for all deck cards. Not a playable card.",
-      "keywords": ["card back", "non-playable"],
-      "imagePath": "/assets/optimized/itemCards/pokemonCardBack.webp"
     },
     "potion": {
       "id": "potion",
       "name": "Potion",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Heals the user for 2 HP. Cannot exceed max HP cap.",
-      "keywords": ["heal"],
+      "epCost": 2,
+      "category": "HEAL",
+      "effect": "Heal 3 HP",
+      "effectKeywords": [
+        {
+          "term": "HP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/potion.webp"
     },
     "rareCandy": {
       "id": "rareCandy",
       "name": "Rare Candy",
       "cardType": "item",
-      "typing": null,
-      "apCost": 5,
-      "epCost": 5,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Levels up the user's Pokémon. Overrides the standard level-up cost to exactly 5 EP and 5 AP.",
-      "keywords": ["level up", "cost override"],
+      "epCost": 0,
+      "category": "LEVEL",
+      "effect": "Reduce the level up requirement to 3 EP and 3 AP",
+      "effectKeywords": [
+        {
+          "term": "EP",
+          "kind": "resource"
+        },
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/rareCandy.webp"
     },
     "repeatBall": {
       "id": "repeatBall",
       "name": "Repeat Ball",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Draw 1 card. If the drawn card is an item, draw 1 additional card.",
-      "keywords": ["draw card", "chain draw conditional"],
+      "epCost": 0,
+      "category": "DEF",
+      "effect": "The next defense move used is 2 less AP if it is the same type as your previously used move",
+      "effectKeywords": [
+        {
+          "term": "AP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/repeatBall.webp"
     },
     "rockyHelmet": {
       "id": "rockyHelmet",
       "name": "Rocky Helmet",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "When the holder takes physical (Attack-type) damage, the attacker takes 1 recoil damage.",
-      "keywords": ["recoil reflect", "physical counter"],
+      "epCost": 3,
+      "category": "DEF",
+      "effect": "Use when defending. If you pay 1 AP you can deal 1 damage to the attacking Pokemon",
+      "effectKeywords": [],
+      "held": true,
       "imagePath": "/assets/optimized/itemCards/rockyHelmet.webp"
     },
     "safetyGoggles": {
       "id": "safetyGoggles",
       "name": "Safety Goggles",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Prevents the holder from being inflicted with Poison or Burn status effects while this card is active.",
-      "keywords": ["immunity", "prevent poison", "prevent burn"],
+      "epCost": 3,
+      "category": "DEF",
+      "effect": "You are immune to Poison and Burn",
+      "effectKeywords": [
+        {
+          "term": "Poison",
+          "kind": "status"
+        },
+        {
+          "term": "Burn",
+          "kind": "status"
+        }
+      ],
+      "held": true,
       "imagePath": "/assets/optimized/itemCards/safetyGoggles.webp"
     },
     "scopeLens": {
       "id": "scopeLens",
       "name": "Scope Lens",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Grants 1 Attack Boost token. High-crit moves used by the holder deal 1 additional damage.",
-      "keywords": ["grant attack boost", "crit boost"],
+      "epCost": 1,
+      "category": "ATK",
+      "effect": "Use when attacking. If you have a type advantage, deal 2 extra damage on top of Enhanced",
+      "effectKeywords": [
+        {
+          "term": "Enhanced",
+          "kind": "other"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/scopeLens.webp"
     },
     "shellBell": {
       "id": "shellBell",
       "name": "Shell Bell",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "After the holder deals 3 or more damage in a single attack, they heal 1 HP.",
-      "keywords": ["lifesteal", "heal on damage"],
+      "epCost": 3,
+      "category": "HEAL",
+      "effect": "After dealing 3 or more damage with a move, heal 1 HP",
+      "effectKeywords": [
+        {
+          "term": "HP",
+          "kind": "resource"
+        }
+      ],
+      "held": true,
       "imagePath": "/assets/optimized/itemCards/shellBell.webp"
     },
     "superPotion": {
       "id": "superPotion",
       "name": "Super Potion",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Heals the user for 4 HP. Cannot exceed max HP cap.",
-      "keywords": ["heal"],
+      "epCost": 5,
+      "category": "HEAL",
+      "effect": "Heal 5 HP",
+      "effectKeywords": [
+        {
+          "term": "HP",
+          "kind": "resource"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/superPotion.webp"
     },
     "tm": {
       "id": "tm",
       "name": "TM",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Draw 1 card. You may immediately place 1 attack or defense move from your hand onto your mat for free (no EP cost, no move-per-turn limit).",
-      "keywords": ["draw card", "free place move"],
+      "epCost": 6,
+      "category": "SEARCH",
+      "effect": "Search your deck for any defense move you want and put it into your hand",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/itemCards/tm.webp"
     },
     "ultraBall": {
       "id": "ultraBall",
       "name": "Ultra Ball",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
-      "epCost": 2,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Grants the user 2 AP Boost tokens.",
-      "keywords": ["grant ap boost", "token"],
+      "epCost": 6,
+      "category": "TACTICS",
+      "effect": "Draw 3 cards",
+      "effectKeywords": [],
       "imagePath": "/assets/optimized/itemCards/ultraBall.webp"
     },
     "unconfused": {
       "id": "unconfused",
       "name": "Unconfused",
       "cardType": "item",
-      "typing": null,
-      "apCost": 0,
       "epCost": 1,
-      "stat": null,
-      "baseDamage": 0,
-      "baseBlock": 0,
-      "effect": "Cures the target of the Confusion status effect.",
-      "keywords": ["cure confusion"],
+      "category": "CURE",
+      "effect": "Removes the Confused status effect",
+      "effectKeywords": [
+        {
+          "term": "Confused",
+          "kind": "status"
+        }
+      ],
       "imagePath": "/assets/optimized/itemCards/unconfused.webp"
+    },
+    "pokemonCardBack": {
+      "id": "pokemonCardBack",
+      "name": "Card Back",
+      "cardType": "back",
+      "imagePath": "/assets/optimized/itemCards/pokemonCardBack.webp"
     }
   },
-
   "tokens": {
     "apBoost": {
       "id": "apBoost",
@@ -1651,7 +2043,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Gain 2 additional AP during next upkeep, then discard.",
-      "keywords": ["ap boost", "upkeep", "one-time"],
+      "keywords": [
+        "ap boost",
+        "upkeep",
+        "one-time"
+      ],
       "imagePath": "/assets/optimized/tokens/apBoost.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1666,7 +2062,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Gain 1 less AP during next upkeep, then discard.",
-      "keywords": ["ap drain", "upkeep", "one-time"],
+      "keywords": [
+        "ap drain",
+        "upkeep",
+        "one-time"
+      ],
       "imagePath": "/assets/optimized/tokens/apDrain.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1681,7 +2081,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Next attack deals 1 additional damage, then discard.",
-      "keywords": ["attack boost", "combat", "one-time"],
+      "keywords": [
+        "attack boost",
+        "combat",
+        "one-time"
+      ],
       "imagePath": "/assets/optimized/tokens/attackBoost.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1696,7 +2100,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Next attack deals 1 less damage, then discard.",
-      "keywords": ["attack drain", "combat", "one-time"],
+      "keywords": [
+        "attack drain",
+        "combat",
+        "one-time"
+      ],
       "imagePath": "/assets/optimized/tokens/attackDrain.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1711,7 +2119,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Take 1 damage during upkeep. Stacks up to 3.",
-      "keywords": ["bleed", "upkeep damage", "stackable"],
+      "keywords": [
+        "bleed",
+        "upkeep damage",
+        "stackable"
+      ],
       "imagePath": "/assets/optimized/tokens/bleed.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1726,7 +2138,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Take 1 damage during upkeep. Cannot use bonuses from Stats.",
-      "keywords": ["burn", "upkeep damage", "stat lockout"],
+      "keywords": [
+        "burn",
+        "upkeep damage",
+        "stat lockout"
+      ],
       "imagePath": "/assets/optimized/tokens/burn.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1741,7 +2157,10 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Cannot use the same move twice in a row.",
-      "keywords": ["confusion", "prevent repeat move"],
+      "keywords": [
+        "confusion",
+        "prevent repeat move"
+      ],
       "imagePath": "/assets/optimized/tokens/confusion.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1756,7 +2175,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Generic counter token used to track multi-turn effects (e.g., Perish Song turns remaining).",
-      "keywords": ["counter", "tracking", "multi-turn"],
+      "keywords": [
+        "counter",
+        "tracking",
+        "multi-turn"
+      ],
       "imagePath": "/assets/optimized/tokens/counter.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1771,7 +2194,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Next defense blocks 1 additional damage, then discard.",
-      "keywords": ["defense boost", "combat", "one-time"],
+      "keywords": [
+        "defense boost",
+        "combat",
+        "one-time"
+      ],
       "imagePath": "/assets/optimized/tokens/defenseBoost.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1786,7 +2213,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Next defense blocks 1 less damage, then discard.",
-      "keywords": ["defense drain", "combat", "one-time"],
+      "keywords": [
+        "defense drain",
+        "combat",
+        "one-time"
+      ],
       "imagePath": "/assets/optimized/tokens/defenseDrain.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1801,7 +2232,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Gain 2 additional EP during next upkeep, then discard.",
-      "keywords": ["ep boost", "upkeep", "one-time"],
+      "keywords": [
+        "ep boost",
+        "upkeep",
+        "one-time"
+      ],
       "imagePath": "/assets/optimized/tokens/epBoost.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1816,7 +2251,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Gain 1 less EP during next upkeep, then discard.",
-      "keywords": ["ep drain", "upkeep", "one-time"],
+      "keywords": [
+        "ep drain",
+        "upkeep",
+        "one-time"
+      ],
       "imagePath": "/assets/optimized/tokens/epDrain.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1831,7 +2270,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Does not receive effects from Boost Tokens and gains 1 less EP during upkeep.",
-      "keywords": ["frozen", "boost immunity", "ep reduction"],
+      "keywords": [
+        "frozen",
+        "boost immunity",
+        "ep reduction"
+      ],
       "imagePath": "/assets/optimized/tokens/frozen.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1846,7 +2289,10 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Must spend 1 additional AP to use attack and defense moves.",
-      "keywords": ["paralysis", "ap cost increase"],
+      "keywords": [
+        "paralysis",
+        "ap cost increase"
+      ],
       "imagePath": "/assets/optimized/tokens/paralysis.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1861,7 +2307,11 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Take 1 damage during upkeep. Cannot gain HP.",
-      "keywords": ["poison", "upkeep damage", "prevent heal"],
+      "keywords": [
+        "poison",
+        "upkeep damage",
+        "prevent heal"
+      ],
       "imagePath": "/assets/optimized/tokens/poison.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     },
@@ -1876,7 +2326,10 @@
       "baseDamage": 0,
       "baseBlock": 0,
       "effect": "Attacks cannot benefit from Typing advantages.",
-      "keywords": ["sleep", "no typing bonus"],
+      "keywords": [
+        "sleep",
+        "no typing bonus"
+      ],
       "imagePath": "/assets/optimized/tokens/sleep.webp",
       "spriteSheetPath": "/assets/optimized/tokens/tokens-sprite.webp"
     }

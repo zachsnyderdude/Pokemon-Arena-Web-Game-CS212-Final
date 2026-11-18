@@ -46,6 +46,7 @@ class Pokemon {
     this.lightningRodActive = false;
     this.cursedMoveId = null; // For Gengar Cursed Body (opponent's locked move)
     this.lastMoveUsed = null; // For Confusion or general tracking
+    this.lastDefenseCard = null; // Last defense card this Pokémon used (Copy Cat copies it)
   }
 
   isFainted() {
