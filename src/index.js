@@ -6,6 +6,12 @@ const Player = require('./Player');
 const StatCalculator = require('./StatCalculator');
 const CombatEngine = require('./CombatEngine');
 const GameState = require('./GameState');
+const Game = require('./Game');
+const { planItem } = require('./ItemEffects');
+const { describeCard } = require('./CardInfo');
+const { getOpponentAction, getOpponentDecision, chooseRandomAction } = require('./Opponent');
+const { resetLlmBreaker } = require('./services/llmOpponent');
+const { snapshotForLlm } = require('./LlmSnapshot');
 
 module.exports = {
   ...Constants,
@@ -15,5 +21,14 @@ module.exports = {
   Player,
   StatCalculator,
   CombatEngine,
-  GameState
+  GameState,
+  Game,
+  ACTIONS: Game.ACTIONS,
+  planItem,
+  describeCard,
+  getOpponentAction,
+  getOpponentDecision,
+  resetLlmBreaker,
+  snapshotForLlm,
+  chooseRandomAction
 };

@@ -6,9 +6,10 @@
  *
  * It is NOT clipped to a circle and has no frame or overlay text. It is two
  * stacked images, exactly like the real tabletop dial:
- *   • the numbered back plate (0–19), which never moves
+ *   • the numbered back plate (0–19), which rotates counter-clockwise 18° per
+ *     point so the current number lines up under the notch
  *   • the Pokémon-art dial face, which has a window notch at the bottom and
- *     rotates clockwise 18° per point so the notch reveals the current number
+ *     never moves (always upright)
  *
  * Props
  * ─────
@@ -61,24 +62,27 @@ export default function ResourceDial({ pokemonId, type, value = 0 }) {
         aria-label={`${title}: ${value}`}
         className="relative cursor-default"
         style={{
-          width: '48%',
+          // A little bigger than the printed EP / AP box; two dials still stay
+          // inside the mat and clear of the defense card slot next to them.
+          width: '56%',
+          flexShrink: 0,
           aspectRatio: '1 / 1',
           filter: 'drop-shadow(0 5px 6px rgba(0,0,0,0.55))',
         }}
       >
-        {/* Numbered plate — stays put */}
+        {/* Numbered plate — turns so the current number sits under the notch */}
         <img
           src={bgSrc}
           alt=""
-          className="absolute inset-0 w-full h-full"
+          className="absolute inset-0 w-full h-full transition-transform duration-500"
+          style={{ transform: `rotate(${-shown * 18}deg)` }}
           draggable={false}
         />
-        {/* Dial face — rotates so the bottom notch lands on the current value */}
+        {/* Pokémon face with the window notch — always upright */}
         <img
           src={faceSrc}
           alt=""
-          className="absolute inset-0 w-full h-full transition-transform duration-500"
-          style={{ transform: `rotate(${shown * 18}deg)` }}
+          className="absolute inset-0 w-full h-full"
           draggable={false}
         />
       </div>

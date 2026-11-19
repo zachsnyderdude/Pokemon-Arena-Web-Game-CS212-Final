@@ -12,6 +12,8 @@ const {
   StatusEffects
 } = require('./Constants');
 const Deck = require('./Deck');
+const { planItem } = require('./ItemEffects');
+const { newFx } = require('./CardEffects');
 
 class Player {
   constructor({
@@ -38,6 +40,19 @@ class Player {
     // Economy
     this.ep = startingEp;
     this.ap = startingAp;
+
+    // Held Item slot: { card, remaining } while a Held item is equipped (remaining = upkeeps left, or null)
+    this.heldItem = null;
+
+    // Card-effect tracking (see CardEffects.js): what was used last, one-turn restrictions and so on
+    this.fx = newFx();
+
+    // One-shot modifiers set by items
+    this.levelDiscount = false;     // Rare Candy: the next level up costs 3 EP and 3 AP
+    this.attackApDiscount = 0;      // Choice Scarf: the next attack costs this much less AP
+
+    // Free setup placements (one attack move and one defense move before turn 1)
+    this.setupPlaced = { attack: false, defense: false };
 
     // Per-turn tracking counters
     this.movesPlacedThisTurn = 0;
@@ -92,6 +107,43 @@ class Player {
     const keptCard = this.deck.refine(keepIndex);
     this.hand.push(keptCard);
     return keptCard;
+  }
+
+  /** Refine without paying EP (Great Ball): look at the top `count` cards, keep one, the rest go to the bottom. */
+  refineFree(keepIndex = 0, count = 3) {
+    const keptCard = this.deck.refine(keepIndex, count);
+    this.hand.push(keptCard);
+    return keptCard;
+  }
+
+  /** The cards a refine would show right now (top 3 by default). */
+  peekDeck(count = 3) {
+    return this.deck.cards.slice(0, count);
+  }
+
+  /** Search the deck for a card (HM / TM): it goes to the hand and the deck is shuffled. */
+  searchDeck(cardId, randomFn = Math.random) {
+    const index = this.deck.cards.findIndex(c => c.id === cardId);
+    if (index === -1) {
+      throw new Error('That card is not in your deck');
+    }
+    const [card] = this.deck.cards.splice(index, 1);
+    this.hand.push(card);
+    this.deck.cards = Deck.shuffle(this.deck.cards, randomFn);
+    return card;
+  }
+
+  /** Return a card from the mat to the hand (Poke Ball). */
+  returnMatCardToHand(cardId) {
+    for (const row of [this.mat.attackMoves, this.mat.defenseMoves]) {
+      const index = row.findIndex(c => c.id === cardId);
+      if (index !== -1) {
+        const [card] = row.splice(index, 1);
+        this.hand.push(card);
+        return card;
+      }
+    }
+    throw new Error('That card is not on your mat');
   }
 
   // --- Mat Operations ---
@@ -150,6 +202,34 @@ class Player {
     }
 
     return card;
+  }
+
+  /**
+   * Re-order the hand (a presentation choice, no cost): the card takes the place of `beforeCardId`
+   * and that card and everything after it shift along. The hand never has empty spots.
+   */
+  reorderHand(cardId, beforeCardId) {
+    const from = this.hand.findIndex(c => c.id === cardId);
+    if (from === -1) throw new Error(`Card ${cardId} is not in hand`);
+    const [card] = this.hand.splice(from, 1);
+    const to = this.hand.findIndex(c => c.id === beforeCardId);
+    this.hand.splice(to === -1 ? this.hand.length : to, 0, card);
+    return card;
+  }
+
+  /**
+   * Move a card already on the mat to another position in its row (free).
+   * Mat rows stay packed with no empty spots, so the index is clamped to the row.
+   */
+  moveMatCard(cardId, toIndex) {
+    for (const row of [this.mat.attackMoves, this.mat.defenseMoves]) {
+      const from = row.findIndex(c => c.id === cardId);
+      if (from === -1) continue;
+      const [card] = row.splice(from, 1);
+      row.splice(Math.max(0, Math.min(toIndex, row.length)), 0, card);
+      return card;
+    }
+    throw new Error(`Card ${cardId} is not on the mat`);
   }
 
   /**
@@ -214,9 +294,11 @@ class Player {
 
   /**
    * Use an item card from hand.
-   * Limit: only 1 item can be used each turn.
+   * Limit: only 1 item can be used each turn. The item's EP cost is paid, then it goes to the
+   * discard pile (Held items go into the Held Item slot instead).
    */
   useItem(cardId, targetState = {}) {
+    const options = targetState || {};
     if (this.itemsUsedThisTurn >= 1) {
       throw new Error('Only 1 item can be used each turn');
     }
@@ -231,7 +313,7 @@ class Player {
       throw new Error(`Card ${card.name} is not an item`);
     }
 
-    // Rare Candy item logic check
+    // Legacy flag-based Rare Candy (levels up immediately for 3 EP and 3 AP)
     if (card.effects?.isRareCandy) {
       const { RARE_CANDY_EP_COST: epCost, RARE_CANDY_AP_COST: apCost } = Rules;
       if (this.ep < epCost || this.ap < apCost) {
@@ -241,12 +323,56 @@ class Player {
       this.ap -= apCost;
       const allocations = targetState.statAllocations || [];
       this.pokemon.levelUp(allocations);
+      this.hand.splice(index, 1);
+      this.discardPile.push(card);
+      this.itemsUsedThisTurn += 1;
+      return card;
     }
 
-    // Remove from hand, put in discard
+    // Plain items with no category are generic no-op items (used by tests); real cards always have one
+    if (!card.category) {
+      this.hand.splice(index, 1);
+      this.discardPile.push(card);
+      this.itemsUsedThisTurn += 1;
+      return card;
+    }
+
+    // Data-driven items (cards.json): check the EP cost and what the item does
+    if (card.epCost > 0 && this.ep < card.epCost) {
+      throw new Error(`${card.name} costs ${card.epCost} EP and you have ${this.ep}`);
+    }
+    const plan = planItem(card, this, options);
+    if (!plan.ok) {
+      throw new Error(plan.reason);
+    }
+
+    this.ep -= card.epCost;
     this.hand.splice(index, 1);
-    this.discardPile.push(card);
+    if (plan.held) {
+      this.equipHeldItem(card, plan.duration);
+    } else {
+      this.discardPile.push(card);
+    }
+    plan.apply(this);
     this.itemsUsedThisTurn += 1;
+    return card;
+  }
+
+  // --- Held Item slot ---
+  equipHeldItem(card, remaining = null) {
+    this.heldItem = { card, remaining };
+    this.pokemon.heldItemId = card.id;
+  }
+
+  /** Remove the Held item (it goes to the discard pile). */
+  discardHeldItem() {
+    if (!this.heldItem) {
+      throw new Error('You have no Held item to discard');
+    }
+    const { card } = this.heldItem;
+    this.heldItem = null;
+    this.pokemon.heldItemId = null;
+    this.discardPile.push(card);
     return card;
   }
 
@@ -282,6 +408,31 @@ class Player {
 
     this.resourcesExchangedThisTurn += amount;
     return { ep: this.ep, ap: this.ap };
+  }
+
+  /** What the next level up costs right now (Rare Candy makes it 3 EP and 3 AP). */
+  getLevelUpCost() {
+    return this.levelDiscount
+      ? { ep: Rules.RARE_CANDY_EP_COST, ap: Rules.RARE_CANDY_AP_COST }
+      : { ep: Rules.LEVEL_UP_EP_COST, ap: Rules.LEVEL_UP_AP_COST };
+  }
+
+  /**
+   * Level up and keep the earned stat points to spend one at a time (Pokemon.allocateStatPoint).
+   * Pays the level-up cost; a Rare Candy discount is used up.
+   */
+  levelUpBanked() {
+    if (this.pokemon.level >= Rules.MAX_LEVEL) {
+      throw new Error(`Already at the maximum level (${Rules.MAX_LEVEL})`);
+    }
+    const cost = this.getLevelUpCost();
+    if (this.ep < cost.ep || this.ap < cost.ap) {
+      throw new Error(`Needs ${cost.ep} EP and ${cost.ap} AP (you have ${this.ep} EP and ${this.ap} AP)`);
+    }
+    this.ep -= cost.ep;
+    this.ap -= cost.ap;
+    this.levelDiscount = false;
+    return this.pokemon.levelUpBanked();
   }
 
   /**

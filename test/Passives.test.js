@@ -80,8 +80,17 @@ describe('Section 10: Playable Pokémon Passives', () => {
       expect(result.finalDamage).toBe(5);
     });
 
+    test('Blaze threshold is 1/4 of STARTING HP (5), not of the max HP cap', () => {
+      charizardPlayer.pokemon.hp = 6;
+      expect(charizardPlayer.pokemon.isBlazeActive()).toBe(false);
+      charizardPlayer.pokemon.hp = 5;
+      expect(charizardPlayer.pokemon.isBlazeActive()).toBe(true);
+      charizardPlayer.pokemon.hp = 1;
+      expect(charizardPlayer.pokemon.isBlazeActive()).toBe(true);
+    });
+
     test('Blaze activates when at or below 1/4 health, granting +2 damage to Fire moves', () => {
-      charizardPlayer.pokemon.hp = 5; // <= 30 / 4 (7.5)
+      charizardPlayer.pokemon.hp = 5; // <= 20 / 4
       expect(charizardPlayer.pokemon.isBlazeActive()).toBe(true);
 
       const result = CombatEngine.executeAttack({

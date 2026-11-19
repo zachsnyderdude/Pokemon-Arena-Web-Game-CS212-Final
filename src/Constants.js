@@ -9,7 +9,8 @@ const Phases = Object.freeze({
   MAIN: 'MAIN',
   ATTACK: 'ATTACK',
   DEFENSE: 'DEFENSE',
-  TURN_END: 'TURN_END'
+  TURN_END: 'TURN_END',
+  GAME_OVER: 'GAME_OVER'
 });
 
 const CardTypes = Object.freeze({
@@ -99,6 +100,8 @@ const Rules = Object.freeze({
   // and the Item pool has 32; every deck randomly keeps 16 General and 28 Item
   // cards so it is always 60 cards.
   DECK_GENERAL_CARDS: 16,
+  // How many General cards of each card type a deck keeps (5 + 5 + 3 + 3 = 16)
+  DECK_GENERAL_BY_TYPE: Object.freeze({ attack: 5, specialAttack: 5, defense: 3, specialDefense: 3 }),
   GENERAL_POOL_SIZE: 18,
   ITEM_POOL_SIZE: 32,
   // Per type: how many Pokémon-specific + how many General cards go in a deck

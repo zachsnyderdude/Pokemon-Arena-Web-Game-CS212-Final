@@ -8,7 +8,8 @@
       "defense",
       "specialDefense",
       "item"
-    ]
+    ],
+    "keywordSpots": "keywordSpots: [{term, kind, rects:[[x,y,w,h]]}] in 750x1050 card pixels — where each keyword is printed in the Effect box (found by pixel analysis)."
   },
   "charizardsCards": {
     "aerialAce": {
@@ -27,7 +28,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/aerialAce.webp"
+      "imagePath": "/assets/optimized/charizardsCards/aerialAce.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              494,
+              948,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "airCutter": {
       "id": "airCutter",
@@ -45,7 +60,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/airCutter.webp"
+      "imagePath": "/assets/optimized/charizardsCards/airCutter.webp",
+      "keywordSpots": [
+        {
+          "term": "EP",
+          "kind": "resource",
+          "rects": [
+            [
+              425,
+              955,
+              48,
+              52
+            ]
+          ]
+        }
+      ]
     },
     "airSlash": {
       "id": "airSlash",
@@ -67,7 +96,39 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/airSlash.webp"
+      "imagePath": "/assets/optimized/charizardsCards/airSlash.webp",
+      "keywordSpots": [
+        {
+          "term": "type advantage",
+          "kind": "other",
+          "rects": [
+            [
+              510,
+              848,
+              92,
+              36
+            ],
+            [
+              151,
+              906,
+              217,
+              39
+            ]
+          ]
+        },
+        {
+          "term": "Bleed",
+          "kind": "status",
+          "rects": [
+            [
+              498,
+              906,
+              111,
+              39
+            ]
+          ]
+        }
+      ]
     },
     "blastBurn": {
       "id": "blastBurn",
@@ -89,7 +150,39 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/blastBurn.webp"
+      "imagePath": "/assets/optimized/charizardsCards/blastBurn.webp",
+      "keywordSpots": [
+        {
+          "term": "type advantage",
+          "kind": "other",
+          "rects": [
+            [
+              504,
+              836,
+              92,
+              36
+            ],
+            [
+              139,
+              892,
+              216,
+              40
+            ]
+          ]
+        },
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              558,
+              892,
+              51,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "dragonClaw": {
       "id": "dragonClaw",
@@ -111,7 +204,33 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/dragonClaw.webp"
+      "imagePath": "/assets/optimized/charizardsCards/dragonClaw.webp",
+      "keywordSpots": [
+        {
+          "term": "Attack Boost",
+          "kind": "token",
+          "rects": [
+            [
+              78,
+              898,
+              256,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "Defense",
+          "kind": "token",
+          "rects": [
+            [
+              368,
+              842,
+              154,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "dragonPulse": {
       "id": "dragonPulse",
@@ -142,7 +261,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/ember.webp"
+      "imagePath": "/assets/optimized/charizardsCards/ember.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              583,
+              836,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "fireBlast": {
       "id": "fireBlast",
@@ -164,7 +297,33 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/fireBlast.webp"
+      "imagePath": "/assets/optimized/charizardsCards/fireBlast.webp",
+      "keywordSpots": [
+        {
+          "term": "Flying",
+          "kind": "type",
+          "rects": [
+            [
+              392,
+              836,
+              119,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "Burn",
+          "kind": "status",
+          "rects": [
+            [
+              228,
+              948,
+              94,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "fireSpin": {
       "id": "fireSpin",
@@ -186,7 +345,33 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/fireSpin.webp"
+      "imagePath": "/assets/optimized/charizardsCards/fireSpin.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              231,
+              905,
+              51,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "HP",
+          "kind": "resource",
+          "rects": [
+            [
+              479,
+              905,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "flameCharge": {
       "id": "flameCharge",
@@ -204,7 +389,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/flameCharge.webp"
+      "imagePath": "/assets/optimized/charizardsCards/flameCharge.webp",
+      "keywordSpots": [
+        {
+          "term": "Attack Boost",
+          "kind": "token",
+          "rects": [
+            [
+              313,
+              849,
+              256,
+              35
+            ]
+          ]
+        }
+      ]
     },
     "flamethrower": {
       "id": "flamethrower",
@@ -222,7 +421,21 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/flamethrower.webp"
+      "imagePath": "/assets/optimized/charizardsCards/flamethrower.webp",
+      "keywordSpots": [
+        {
+          "term": "Burned",
+          "kind": "status",
+          "rects": [
+            [
+              458,
+              840,
+              146,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "fly": {
       "id": "fly",
@@ -240,7 +453,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/fly.webp"
+      "imagePath": "/assets/optimized/charizardsCards/fly.webp",
+      "keywordSpots": [
+        {
+          "term": "AP Boost",
+          "kind": "token",
+          "rects": [
+            [
+              303,
+              948,
+              171,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "heatWave": {
       "id": "heatWave",
@@ -262,7 +489,33 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/heatWave.webp"
+      "imagePath": "/assets/optimized/charizardsCards/heatWave.webp",
+      "keywordSpots": [
+        {
+          "term": "Grass",
+          "kind": "type",
+          "rects": [
+            [
+              90,
+              896,
+              114,
+              40
+            ]
+          ]
+        },
+        {
+          "term": "Burn",
+          "kind": "status",
+          "rects": [
+            [
+              393,
+              953,
+              94,
+              35
+            ]
+          ]
+        }
+      ]
     },
     "hurricane": {
       "id": "hurricane",
@@ -288,7 +541,51 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/hurricane.webp"
+      "imagePath": "/assets/optimized/charizardsCards/hurricane.webp",
+      "keywordSpots": [
+        {
+          "term": "status effects",
+          "kind": "other",
+          "rects": [
+            [
+              508,
+              842,
+              117,
+              33
+            ],
+            [
+              156,
+              892,
+              138,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "tokens",
+          "kind": "other",
+          "rects": [
+            [
+              352,
+              892,
+              129,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "Confusion",
+          "kind": "status",
+          "rects": [
+            [
+              217,
+              942,
+              169,
+              33
+            ]
+          ]
+        }
+      ]
     },
     "overheat": {
       "id": "overheat",
@@ -306,7 +603,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/overheat.webp"
+      "imagePath": "/assets/optimized/charizardsCards/overheat.webp",
+      "keywordSpots": [
+        {
+          "term": "Sp Atk",
+          "kind": "other",
+          "rects": [
+            [
+              327,
+              834,
+              127,
+              38
+            ]
+          ]
+        }
+      ]
     },
     "willOWisp": {
       "id": "willOWisp",
@@ -328,7 +639,33 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/charizardsCards/willOWisp.webp"
+      "imagePath": "/assets/optimized/charizardsCards/willOWisp.webp",
+      "keywordSpots": [
+        {
+          "term": "Burn",
+          "kind": "status",
+          "rects": [
+            [
+              264,
+              836,
+              94,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "physical",
+          "kind": "other",
+          "rects": [
+            [
+              208,
+              948,
+              166,
+              36
+            ]
+          ]
+        }
+      ]
     }
   },
   "gengarsCards": {
@@ -348,7 +685,21 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/acidSpray.webp"
+      "imagePath": "/assets/optimized/gengarsCards/acidSpray.webp",
+      "keywordSpots": [
+        {
+          "term": "Poisoned",
+          "kind": "status",
+          "rects": [
+            [
+              222,
+              836,
+              165,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "confuseRay": {
       "id": "confuseRay",
@@ -383,7 +734,45 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/curse.webp"
+      "imagePath": "/assets/optimized/gengarsCards/curse.webp",
+      "keywordSpots": [
+        {
+          "term": "passive ability",
+          "kind": "other",
+          "rects": [
+            [
+              540,
+              832,
+              113,
+              30
+            ],
+            [
+              125,
+              877,
+              108,
+              30
+            ]
+          ]
+        },
+        {
+          "term": "upkeep phase",
+          "kind": "other",
+          "rects": [
+            [
+              515,
+              877,
+              108,
+              30
+            ],
+            [
+              106,
+              918,
+              102,
+              39
+            ]
+          ]
+        }
+      ]
     },
     "darkPulse": {
       "id": "darkPulse",
@@ -401,7 +790,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/darkPulse.webp"
+      "imagePath": "/assets/optimized/gengarsCards/darkPulse.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              250,
+              966,
+              42,
+              41
+            ]
+          ]
+        }
+      ]
     },
     "hex": {
       "id": "hex",
@@ -419,7 +822,27 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/hex.webp"
+      "imagePath": "/assets/optimized/gengarsCards/hex.webp",
+      "keywordSpots": [
+        {
+          "term": "status effect",
+          "kind": "other",
+          "rects": [
+            [
+              501,
+              836,
+              129,
+              36
+            ],
+            [
+              144,
+              892,
+              139,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "lick": {
       "id": "lick",
@@ -441,7 +864,33 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/lick.webp"
+      "imagePath": "/assets/optimized/gengarsCards/lick.webp",
+      "keywordSpots": [
+        {
+          "term": "Normal",
+          "kind": "type",
+          "rects": [
+            [
+              152,
+              892,
+              141,
+              40
+            ]
+          ]
+        },
+        {
+          "term": "Paralysis",
+          "kind": "status",
+          "rects": [
+            [
+              279,
+              949,
+              186,
+              35
+            ]
+          ]
+        }
+      ]
     },
     "nastyPlot": {
       "id": "nastyPlot",
@@ -459,7 +908,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/nastyPlot.webp"
+      "imagePath": "/assets/optimized/gengarsCards/nastyPlot.webp",
+      "keywordSpots": [
+        {
+          "term": "Attack Boost",
+          "kind": "token",
+          "rects": [
+            [
+              276,
+              869,
+              256,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "perishSong": {
       "id": "perishSong",
@@ -477,7 +940,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/perishSong.webp"
+      "imagePath": "/assets/optimized/gengarsCards/perishSong.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              578,
+              892,
+              55,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "poisonJab": {
       "id": "poisonJab",
@@ -499,7 +976,33 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/poisonJab.webp"
+      "imagePath": "/assets/optimized/gengarsCards/poisonJab.webp",
+      "keywordSpots": [
+        {
+          "term": "Atk",
+          "kind": "other",
+          "rects": [
+            [
+              115,
+              892,
+              72,
+              40
+            ]
+          ]
+        },
+        {
+          "term": "Poisoned",
+          "kind": "status",
+          "rects": [
+            [
+              419,
+              892,
+              165,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "shadowBall": {
       "id": "shadowBall",
@@ -517,7 +1020,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/shadowBall.webp"
+      "imagePath": "/assets/optimized/gengarsCards/shadowBall.webp",
+      "keywordSpots": [
+        {
+          "term": "Sp Def",
+          "kind": "other",
+          "rects": [
+            [
+              549,
+              834,
+              122,
+              38
+            ]
+          ]
+        }
+      ]
     },
     "shadowClaw": {
       "id": "shadowClaw",
@@ -535,7 +1052,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/shadowClaw.webp"
+      "imagePath": "/assets/optimized/gengarsCards/shadowClaw.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              244,
+              893,
+              52,
+              39
+            ]
+          ]
+        }
+      ]
     },
     "shadowPunch": {
       "id": "shadowPunch",
@@ -553,7 +1084,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/shadowPunch.webp"
+      "imagePath": "/assets/optimized/gengarsCards/shadowPunch.webp",
+      "keywordSpots": [
+        {
+          "term": "Def",
+          "kind": "other",
+          "rects": [
+            [
+              357,
+              892,
+              73,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "sludgeBomb": {
       "id": "sludgeBomb",
@@ -575,7 +1120,39 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/sludgeBomb.webp"
+      "imagePath": "/assets/optimized/gengarsCards/sludgeBomb.webp",
+      "keywordSpots": [
+        {
+          "term": "type advantage",
+          "kind": "other",
+          "rects": [
+            [
+              504,
+              836,
+              92,
+              36
+            ],
+            [
+              90,
+              892,
+              217,
+              40
+            ]
+          ]
+        },
+        {
+          "term": "Poisoned",
+          "kind": "status",
+          "rects": [
+            [
+              438,
+              892,
+              165,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "sludgeWave": {
       "id": "sludgeWave",
@@ -601,7 +1178,45 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/gengarsCards/sludgeWave.webp"
+      "imagePath": "/assets/optimized/gengarsCards/sludgeWave.webp",
+      "keywordSpots": [
+        {
+          "term": "EP Boost",
+          "kind": "token",
+          "rects": [
+            [
+              300,
+              948,
+              168,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "Poisoned",
+          "kind": "status",
+          "rects": [
+            [
+              326,
+              892,
+              174,
+              40
+            ]
+          ]
+        },
+        {
+          "term": "AP",
+          "kind": "token",
+          "rects": [
+            [
+              159,
+              948,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "taunt": {
       "id": "taunt",
@@ -647,7 +1262,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/agility.webp"
+      "imagePath": "/assets/optimized/pikachusCards/agility.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              463,
+              892,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "charge": {
       "id": "charge",
@@ -665,7 +1294,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/charge.webp"
+      "imagePath": "/assets/optimized/pikachusCards/charge.webp",
+      "keywordSpots": [
+        {
+          "term": "SP DEF",
+          "kind": "other",
+          "rects": [
+            [
+              152,
+              948,
+              123,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "chargeBeam": {
       "id": "chargeBeam",
@@ -683,7 +1326,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/chargeBeam.webp"
+      "imagePath": "/assets/optimized/pikachusCards/chargeBeam.webp",
+      "keywordSpots": [
+        {
+          "term": "SP ATK",
+          "kind": "other",
+          "rects": [
+            [
+              265,
+              833,
+              115,
+              33
+            ]
+          ]
+        }
+      ]
     },
     "charm": {
       "id": "charm",
@@ -705,7 +1362,39 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/charm.webp"
+      "imagePath": "/assets/optimized/pikachusCards/charm.webp",
+      "keywordSpots": [
+        {
+          "term": "Attack Drain",
+          "kind": "token",
+          "rects": [
+            [
+              508,
+              848,
+              138,
+              36
+            ],
+            [
+              130,
+              906,
+              105,
+              35
+            ]
+          ]
+        },
+        {
+          "term": "Defense Drain",
+          "kind": "token",
+          "rects": [
+            [
+              363,
+              906,
+              267,
+              35
+            ]
+          ]
+        }
+      ]
     },
     "electricTerrain": {
       "id": "electricTerrain",
@@ -731,7 +1420,45 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/electricTerrain.webp"
+      "imagePath": "/assets/optimized/pikachusCards/electricTerrain.webp",
+      "keywordSpots": [
+        {
+          "term": "Paralyze",
+          "kind": "status",
+          "rects": [
+            [
+              63,
+              833,
+              162,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "paralyzed",
+          "kind": "status",
+          "rects": [
+            [
+              502,
+              833,
+              185,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "paralysis'",
+          "kind": "status",
+          "rects": [
+            [
+              374,
+              881,
+              176,
+              35
+            ]
+          ]
+        }
+      ]
     },
     "electroBall": {
       "id": "electroBall",
@@ -749,7 +1476,27 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/electroBall.webp"
+      "imagePath": "/assets/optimized/pikachusCards/electroBall.webp",
+      "keywordSpots": [
+        {
+          "term": "SP ATK",
+          "kind": "other",
+          "rects": [
+            [
+              618,
+              892,
+              47,
+              36
+            ],
+            [
+              113,
+              948,
+              72,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "ironTail": {
       "id": "ironTail",
@@ -771,7 +1518,33 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/ironTail.webp"
+      "imagePath": "/assets/optimized/pikachusCards/ironTail.webp",
+      "keywordSpots": [
+        {
+          "term": "Defense Drain",
+          "kind": "token",
+          "rects": [
+            [
+              361,
+              905,
+              268,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "paralyzed",
+          "kind": "status",
+          "rects": [
+            [
+              428,
+              848,
+              210,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "lightScreen": {
       "id": "lightScreen",
@@ -789,7 +1562,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/lightScreen.webp"
+      "imagePath": "/assets/optimized/pikachusCards/lightScreen.webp",
+      "keywordSpots": [
+        {
+          "term": "SP ATK",
+          "kind": "other",
+          "rects": [
+            [
+              88,
+              836,
+              127,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "nuzzle": {
       "id": "nuzzle",
@@ -811,7 +1598,33 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/nuzzle.webp"
+      "imagePath": "/assets/optimized/pikachusCards/nuzzle.webp",
+      "keywordSpots": [
+        {
+          "term": "Paralyzes",
+          "kind": "status",
+          "rects": [
+            [
+              144,
+              848,
+              200,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "paralyzed",
+          "kind": "status",
+          "rects": [
+            [
+              294,
+              906,
+              210,
+              39
+            ]
+          ]
+        }
+      ]
     },
     "playRough": {
       "id": "playRough",
@@ -829,7 +1642,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/playRough.webp"
+      "imagePath": "/assets/optimized/pikachusCards/playRough.webp",
+      "keywordSpots": [
+        {
+          "term": "Attack Drain",
+          "kind": "token",
+          "rects": [
+            [
+              217,
+              921,
+              201,
+              30
+            ]
+          ]
+        }
+      ]
     },
     "spark": {
       "id": "spark",
@@ -847,7 +1674,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/spark.webp"
+      "imagePath": "/assets/optimized/pikachusCards/spark.webp",
+      "keywordSpots": [
+        {
+          "term": "attack",
+          "kind": "other",
+          "rects": [
+            [
+              329,
+              905,
+              146,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "thunderbolt": {
       "id": "thunderbolt",
@@ -865,7 +1706,21 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/thunderbolt.webp"
+      "imagePath": "/assets/optimized/pikachusCards/thunderbolt.webp",
+      "keywordSpots": [
+        {
+          "term": "paralyzed",
+          "kind": "status",
+          "rects": [
+            [
+              392,
+              890,
+              201,
+              38
+            ]
+          ]
+        }
+      ]
     },
     "thunderWave": {
       "id": "thunderWave",
@@ -896,7 +1751,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/voltSwitch.webp"
+      "imagePath": "/assets/optimized/pikachusCards/voltSwitch.webp",
+      "keywordSpots": [
+        {
+          "term": "AP Boost",
+          "kind": "token",
+          "rects": [
+            [
+              301,
+              836,
+              171,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "voltTackle": {
       "id": "voltTackle",
@@ -922,7 +1791,45 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/pikachusCards/voltTackle.webp"
+      "imagePath": "/assets/optimized/pikachusCards/voltTackle.webp",
+      "keywordSpots": [
+        {
+          "term": "paralyzed",
+          "kind": "status",
+          "rects": [
+            [
+              369,
+              845,
+              162,
+              30
+            ]
+          ]
+        },
+        {
+          "term": "recoil",
+          "kind": "other",
+          "rects": [
+            [
+              101,
+              887,
+              98,
+              35
+            ]
+          ]
+        },
+        {
+          "term": "paralyze",
+          "kind": "status",
+          "rects": [
+            [
+              421,
+              934,
+              145,
+              30
+            ]
+          ]
+        }
+      ]
     },
     "wildCharge": {
       "id": "wildCharge",
@@ -955,7 +1862,27 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/bite.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/bite.webp",
+      "keywordSpots": [
+        {
+          "term": "AP Drain",
+          "kind": "token",
+          "rects": [
+            [
+              577,
+              836,
+              51,
+              36
+            ],
+            [
+              259,
+              892,
+              105,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "calmMind": {
       "id": "calmMind",
@@ -973,7 +1900,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/calmMind.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/calmMind.webp",
+      "keywordSpots": [
+        {
+          "term": "Attack Boost",
+          "kind": "token",
+          "rects": [
+            [
+              291,
+              854,
+              212,
+              30
+            ]
+          ]
+        }
+      ]
     },
     "crunch": {
       "id": "crunch",
@@ -991,7 +1932,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/crunch.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/crunch.webp",
+      "keywordSpots": [
+        {
+          "term": "Defense Drain",
+          "kind": "token",
+          "rects": [
+            [
+              178,
+              892,
+              267,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "foulPlay": {
       "id": "foulPlay",
@@ -1013,7 +1968,33 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/foulPlay.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/foulPlay.webp",
+      "keywordSpots": [
+        {
+          "term": "SP DEF",
+          "kind": "other",
+          "rects": [
+            [
+              385,
+              892,
+              122,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "DEF",
+          "kind": "other",
+          "rects": [
+            [
+              227,
+              892,
+              68,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "gigaImpact": {
       "id": "gigaImpact",
@@ -1031,7 +2012,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/gigaImpact.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/gigaImpact.webp",
+      "keywordSpots": [
+        {
+          "term": "Defense Boost",
+          "kind": "token",
+          "rects": [
+            [
+              357,
+              877,
+              220,
+              33
+            ]
+          ]
+        }
+      ]
     },
     "hyperVoice": {
       "id": "hyperVoice",
@@ -1057,7 +2052,45 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/hyperVoice.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/hyperVoice.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              437,
+              841,
+              42,
+              30
+            ]
+          ]
+        },
+        {
+          "term": "EP",
+          "kind": "resource",
+          "rects": [
+            [
+              551,
+              841,
+              39,
+              30
+            ]
+          ]
+        },
+        {
+          "term": "Drain",
+          "kind": "token",
+          "rects": [
+            [
+              283,
+              885,
+              86,
+              30
+            ]
+          ]
+        }
+      ]
     },
     "hypnosis": {
       "id": "hypnosis",
@@ -1075,7 +2108,21 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/hypnosis.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/hypnosis.webp",
+      "keywordSpots": [
+        {
+          "term": "Sleep",
+          "kind": "status",
+          "rects": [
+            [
+              465,
+              851,
+              88,
+              30
+            ]
+          ]
+        }
+      ]
     },
     "knockOff": {
       "id": "knockOff",
@@ -1093,7 +2140,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/knockOff.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/knockOff.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              230,
+              892,
+              61,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "moonlight": {
       "id": "moonlight",
@@ -1115,7 +2176,33 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/moonlight.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/moonlight.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              349,
+              892,
+              51,
+              40
+            ]
+          ]
+        },
+        {
+          "term": "HP",
+          "kind": "other",
+          "rects": [
+            [
+              365,
+              948,
+              50,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "razorWind": {
       "id": "razorWind",
@@ -1133,7 +2220,21 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/razorWind.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/razorWind.webp",
+      "keywordSpots": [
+        {
+          "term": "Bleed",
+          "kind": "status",
+          "rects": [
+            [
+              484,
+              889,
+              91,
+              33
+            ]
+          ]
+        }
+      ]
     },
     "snarl": {
       "id": "snarl",
@@ -1151,7 +2252,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/snarl.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/snarl.webp",
+      "keywordSpots": [
+        {
+          "term": "SP ATK",
+          "kind": "other",
+          "rects": [
+            [
+              443,
+              875,
+              104,
+              32
+            ]
+          ]
+        }
+      ]
     },
     "spite": {
       "id": "spite",
@@ -1169,10 +2284,24 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/spite.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/spite.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              468,
+              902,
+              42,
+              30
+            ]
+          ]
+        }
+      ]
     },
-    "taunt": {
-      "id": "taunt",
+    "umbreonTaunt": {
+      "id": "umbreonTaunt",
       "name": "Taunt",
       "cardType": "specialDefense",
       "typing": "dark",
@@ -1200,7 +2329,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/throatChop.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/throatChop.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              543,
+              836,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "torment": {
       "id": "torment",
@@ -1222,7 +2365,33 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/umbreonsCards/torment.webp"
+      "imagePath": "/assets/optimized/umbreonsCards/torment.webp",
+      "keywordSpots": [
+        {
+          "term": "SP DEF",
+          "kind": "other",
+          "rects": [
+            [
+              300,
+              901,
+              128,
+              40
+            ]
+          ]
+        },
+        {
+          "term": "HP",
+          "kind": "other",
+          "rects": [
+            [
+              569,
+              901,
+              54,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "toxic": {
       "id": "toxic",
@@ -1272,7 +2441,27 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/defenseCurl.webp"
+      "imagePath": "/assets/optimized/generalCards/defenseCurl.webp",
+      "keywordSpots": [
+        {
+          "term": "Defense Boost",
+          "kind": "token",
+          "rects": [
+            [
+              427,
+              836,
+              154,
+              36
+            ],
+            [
+              245,
+              892,
+              112,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "doubleTeam": {
       "id": "doubleTeam",
@@ -1290,7 +2479,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/doubleTeam.webp"
+      "imagePath": "/assets/optimized/generalCards/doubleTeam.webp",
+      "keywordSpots": [
+        {
+          "term": "AP Drain",
+          "kind": "token",
+          "rects": [
+            [
+              228,
+              892,
+              166,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "growl": {
       "id": "growl",
@@ -1308,7 +2511,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/growl.webp"
+      "imagePath": "/assets/optimized/generalCards/growl.webp",
+      "keywordSpots": [
+        {
+          "term": "Attack Drain",
+          "kind": "token",
+          "rects": [
+            [
+              183,
+              892,
+              256,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "headbutt": {
       "id": "headbutt",
@@ -1326,7 +2543,27 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/headbutt.webp"
+      "imagePath": "/assets/optimized/generalCards/headbutt.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              543,
+              829,
+              50,
+              25
+            ],
+            [
+              420,
+              958,
+              42,
+              30
+            ]
+          ]
+        }
+      ]
     },
     "hyperBeam": {
       "id": "hyperBeam",
@@ -1357,7 +2594,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/leer.webp"
+      "imagePath": "/assets/optimized/generalCards/leer.webp",
+      "keywordSpots": [
+        {
+          "term": "Defense Drain",
+          "kind": "token",
+          "rects": [
+            [
+              177,
+              892,
+              268,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "psychoShift": {
       "id": "psychoShift",
@@ -1427,7 +2678,21 @@
           "kind": "token"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/scaryFace.webp"
+      "imagePath": "/assets/optimized/generalCards/scaryFace.webp",
+      "keywordSpots": [
+        {
+          "term": "EP Drain",
+          "kind": "token",
+          "rects": [
+            [
+              230,
+              892,
+              162,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "scratch": {
       "id": "scratch",
@@ -1445,7 +2710,21 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/scratch.webp"
+      "imagePath": "/assets/optimized/generalCards/scratch.webp",
+      "keywordSpots": [
+        {
+          "term": "Bleed",
+          "kind": "status",
+          "rects": [
+            [
+              316,
+              836,
+              111,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "sonicBoom": {
       "id": "sonicBoom",
@@ -1467,7 +2746,33 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/sonicBoom.webp"
+      "imagePath": "/assets/optimized/generalCards/sonicBoom.webp",
+      "keywordSpots": [
+        {
+          "term": "Normal",
+          "kind": "type",
+          "rects": [
+            [
+              156,
+              886,
+              128,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "Confusion",
+          "kind": "status",
+          "rects": [
+            [
+              500,
+              886,
+              169,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "spitUp": {
       "id": "spitUp",
@@ -1485,7 +2790,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/spitUp.webp"
+      "imagePath": "/assets/optimized/generalCards/spitUp.webp",
+      "keywordSpots": [
+        {
+          "term": "status effect",
+          "kind": "other",
+          "rects": [
+            [
+              153,
+              893,
+              285,
+              39
+            ]
+          ]
+        }
+      ]
     },
     "swift": {
       "id": "swift",
@@ -1507,7 +2826,33 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/swift.webp"
+      "imagePath": "/assets/optimized/generalCards/swift.webp",
+      "keywordSpots": [
+        {
+          "term": "Sp Def",
+          "kind": "other",
+          "rects": [
+            [
+              503,
+              834,
+              123,
+              38
+            ]
+          ]
+        },
+        {
+          "term": "Sp Atk",
+          "kind": "other",
+          "rects": [
+            [
+              355,
+              948,
+              128,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "tackle": {
       "id": "tackle",
@@ -1529,7 +2874,33 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/tackle.webp"
+      "imagePath": "/assets/optimized/generalCards/tackle.webp",
+      "keywordSpots": [
+        {
+          "term": "EP Boost",
+          "kind": "token",
+          "rects": [
+            [
+              221,
+              836,
+              168,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "Atk",
+          "kind": "other",
+          "rects": [
+            [
+              388,
+              948,
+              72,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "takeDown": {
       "id": "takeDown",
@@ -1547,7 +2918,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/generalCards/takeDown.webp"
+      "imagePath": "/assets/optimized/generalCards/takeDown.webp",
+      "keywordSpots": [
+        {
+          "term": "recoil",
+          "kind": "other",
+          "rects": [
+            [
+              235,
+              893,
+              121,
+              35
+            ]
+          ]
+        }
+      ]
     }
   },
   "itemCards": {
@@ -1578,7 +2963,33 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/awakenedAntidote.webp"
+      "imagePath": "/assets/optimized/itemCards/awakenedAntidote.webp",
+      "keywordSpots": [
+        {
+          "term": "Poison",
+          "kind": "status",
+          "rects": [
+            [
+              477,
+              836,
+              122,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "Sleep",
+          "kind": "status",
+          "rects": [
+            [
+              83,
+              892,
+              108,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "bindingBand": {
       "id": "bindingBand",
@@ -1598,7 +3009,33 @@
         }
       ],
       "held": true,
-      "imagePath": "/assets/optimized/itemCards/bindingBand.webp"
+      "imagePath": "/assets/optimized/itemCards/bindingBand.webp",
+      "keywordSpots": [
+        {
+          "term": "Bleed",
+          "kind": "status",
+          "rects": [
+            [
+              101,
+              840,
+              111,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "Poison",
+          "kind": "status",
+          "rects": [
+            [
+              301,
+              840,
+              122,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "bleedingParalyzeHeal": {
       "id": "bleedingParalyzeHeal",
@@ -1617,7 +3054,33 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/bleedingParalyzeHeal.webp"
+      "imagePath": "/assets/optimized/itemCards/bleedingParalyzeHeal.webp",
+      "keywordSpots": [
+        {
+          "term": "Bleeding",
+          "kind": "status",
+          "rects": [
+            [
+              456,
+              836,
+              164,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "Paralyzed",
+          "kind": "status",
+          "rects": [
+            [
+              63,
+              892,
+              184,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "choiceScarf": {
       "id": "choiceScarf",
@@ -1632,7 +3095,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/choiceScarf.webp"
+      "imagePath": "/assets/optimized/itemCards/choiceScarf.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              461,
+              908,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "elixer": {
       "id": "elixer",
@@ -1647,7 +3124,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/elixer.webp"
+      "imagePath": "/assets/optimized/itemCards/elixer.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              415,
+              865,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "escapeRope": {
       "id": "escapeRope",
@@ -1672,7 +3163,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/ether.webp"
+      "imagePath": "/assets/optimized/itemCards/ether.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              415,
+              866,
+              51,
+              35
+            ]
+          ]
+        }
+      ]
     },
     "focusSash": {
       "id": "focusSash",
@@ -1688,7 +3193,27 @@
         }
       ],
       "held": true,
-      "imagePath": "/assets/optimized/itemCards/focusSash.webp"
+      "imagePath": "/assets/optimized/itemCards/focusSash.webp",
+      "keywordSpots": [
+        {
+          "term": "HP",
+          "kind": "resource",
+          "rects": [
+            [
+              585,
+              893,
+              51,
+              36
+            ],
+            [
+              408,
+              943,
+              46,
+              33
+            ]
+          ]
+        }
+      ]
     },
     "friendBall": {
       "id": "friendBall",
@@ -1703,7 +3228,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/friendBall.webp"
+      "imagePath": "/assets/optimized/itemCards/friendBall.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              195,
+              848,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "fullHeal": {
       "id": "fullHeal",
@@ -1728,7 +3267,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/greatBall.webp"
+      "imagePath": "/assets/optimized/itemCards/greatBall.webp",
+      "keywordSpots": [
+        {
+          "term": "Refine",
+          "kind": "other",
+          "rects": [
+            [
+              235,
+              856,
+              123,
+              35
+            ]
+          ]
+        }
+      ]
     },
     "healBall": {
       "id": "healBall",
@@ -1747,7 +3300,33 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/healBall.webp"
+      "imagePath": "/assets/optimized/itemCards/healBall.webp",
+      "keywordSpots": [
+        {
+          "term": "status effect",
+          "kind": "status",
+          "rects": [
+            [
+              281,
+              855,
+              276,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "HP",
+          "kind": "resource",
+          "rects": [
+            [
+              415,
+              911,
+              50,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "hm": {
       "id": "hm",
@@ -1772,7 +3351,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/hyperPotion.webp"
+      "imagePath": "/assets/optimized/itemCards/hyperPotion.webp",
+      "keywordSpots": [
+        {
+          "term": "HP",
+          "kind": "resource",
+          "rects": [
+            [
+              402,
+              851,
+              50,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "icyBurnHeal": {
       "id": "icyBurnHeal",
@@ -1791,7 +3384,33 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/icyBurnHeal.webp"
+      "imagePath": "/assets/optimized/itemCards/icyBurnHeal.webp",
+      "keywordSpots": [
+        {
+          "term": "Burned",
+          "kind": "status",
+          "rects": [
+            [
+              469,
+              836,
+              138,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "Frozen",
+          "kind": "status",
+          "rects": [
+            [
+              69,
+              892,
+              135,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "laggingTail": {
       "id": "laggingTail",
@@ -1822,7 +3441,39 @@
         }
       ],
       "held": true,
-      "imagePath": "/assets/optimized/itemCards/leftOvers.webp"
+      "imagePath": "/assets/optimized/itemCards/leftOvers.webp",
+      "keywordSpots": [
+        {
+          "term": "upkeep phases",
+          "kind": "other",
+          "rects": [
+            [
+              498,
+              839,
+              134,
+              36
+            ],
+            [
+              145,
+              895,
+              146,
+              40
+            ]
+          ]
+        },
+        {
+          "term": "HP",
+          "kind": "resource",
+          "rects": [
+            [
+              412,
+              895,
+              54,
+              40
+            ]
+          ]
+        }
+      ]
     },
     "luxuryBall": {
       "id": "luxuryBall",
@@ -1841,7 +3492,33 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/luxuryBall.webp"
+      "imagePath": "/assets/optimized/itemCards/luxuryBall.webp",
+      "keywordSpots": [
+        {
+          "term": "EP",
+          "kind": "resource",
+          "rects": [
+            [
+              325,
+              862,
+              48,
+              35
+            ]
+          ]
+        },
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              496,
+              862,
+              51,
+              35
+            ]
+          ]
+        }
+      ]
     },
     "masterBall": {
       "id": "masterBall",
@@ -1876,7 +3553,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/potion.webp"
+      "imagePath": "/assets/optimized/itemCards/potion.webp",
+      "keywordSpots": [
+        {
+          "term": "HP",
+          "kind": "resource",
+          "rects": [
+            [
+              420,
+              865,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "rareCandy": {
       "id": "rareCandy",
@@ -1895,7 +3586,33 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/rareCandy.webp"
+      "imagePath": "/assets/optimized/itemCards/rareCandy.webp",
+      "keywordSpots": [
+        {
+          "term": "EP",
+          "kind": "resource",
+          "rects": [
+            [
+              432,
+              893,
+              47,
+              36
+            ]
+          ]
+        },
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              602,
+              893,
+              51,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "repeatBall": {
       "id": "repeatBall",
@@ -1910,7 +3627,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/repeatBall.webp"
+      "imagePath": "/assets/optimized/itemCards/repeatBall.webp",
+      "keywordSpots": [
+        {
+          "term": "AP",
+          "kind": "resource",
+          "rects": [
+            [
+              182,
+              892,
+              47,
+              33
+            ]
+          ]
+        }
+      ]
     },
     "rockyHelmet": {
       "id": "rockyHelmet",
@@ -1941,7 +3672,33 @@
         }
       ],
       "held": true,
-      "imagePath": "/assets/optimized/itemCards/safetyGoggles.webp"
+      "imagePath": "/assets/optimized/itemCards/safetyGoggles.webp",
+      "keywordSpots": [
+        {
+          "term": "Poison",
+          "kind": "status",
+          "rects": [
+            [
+              487,
+              843,
+              110,
+              33
+            ]
+          ]
+        },
+        {
+          "term": "Burn",
+          "kind": "status",
+          "rects": [
+            [
+              376,
+              894,
+              86,
+              32
+            ]
+          ]
+        }
+      ]
     },
     "scopeLens": {
       "id": "scopeLens",
@@ -1956,7 +3713,21 @@
           "kind": "other"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/scopeLens.webp"
+      "imagePath": "/assets/optimized/itemCards/scopeLens.webp",
+      "keywordSpots": [
+        {
+          "term": "Enhanced",
+          "kind": "other",
+          "rects": [
+            [
+              452,
+              943,
+              168,
+              33
+            ]
+          ]
+        }
+      ]
     },
     "shellBell": {
       "id": "shellBell",
@@ -1972,7 +3743,21 @@
         }
       ],
       "held": true,
-      "imagePath": "/assets/optimized/itemCards/shellBell.webp"
+      "imagePath": "/assets/optimized/itemCards/shellBell.webp",
+      "keywordSpots": [
+        {
+          "term": "HP",
+          "kind": "resource",
+          "rects": [
+            [
+              518,
+              893,
+              45,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "superPotion": {
       "id": "superPotion",
@@ -1987,7 +3772,21 @@
           "kind": "resource"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/superPotion.webp"
+      "imagePath": "/assets/optimized/itemCards/superPotion.webp",
+      "keywordSpots": [
+        {
+          "term": "HP",
+          "kind": "resource",
+          "rects": [
+            [
+              415,
+              848,
+              50,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "tm": {
       "id": "tm",
@@ -2022,7 +3821,21 @@
           "kind": "status"
         }
       ],
-      "imagePath": "/assets/optimized/itemCards/unconfused.webp"
+      "imagePath": "/assets/optimized/itemCards/unconfused.webp",
+      "keywordSpots": [
+        {
+          "term": "Confused",
+          "kind": "status",
+          "rects": [
+            [
+              346,
+              848,
+              177,
+              36
+            ]
+          ]
+        }
+      ]
     },
     "pokemonCardBack": {
       "id": "pokemonCardBack",

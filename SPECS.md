@@ -18,6 +18,13 @@
 *   **Deck Refresh:** If a player runs out of cards, the discard pile is reshuffled to form a new deck[cite: 61].
 *   **Hand Size Constraint:** Players have a maximum hand size of 5 cards[cite: 61]. When a turn is over, a player must end it with 5 or fewer cards in their hand[cite: 61].
 
+### Held Items
+*   Items marked HELD stay on the board after they are used: they sit in the **Held Item slot** (one at a time) so the active item can be seen, instead of going to the discard pile.
+*   A Held item with a limited duration (Leftovers: your next 3 upkeep phases) is discarded when its last turn is up. A Held item can also be discarded by the player during the Main Phase, and is discarded when it is used up (e.g. Focus Sash after it saves you).
+*   Implemented effects: Leftovers (heal 1 HP each upkeep), Lagging Tail (attacks cost 1 more AP and deal +1 damage), Safety Goggles (immune to Poison and Burn), Shell Bell (heal 1 HP after dealing 3+ damage), Focus Sash (survive a lethal hit on 1 HP). Binding Band (Bleed and Poison you applied deal +1 damage when they take effect) and Rocky Helmet (when you defend you may pay 1 AP to deal 1 damage to the attacker; the game asks after you choose your defense, before the final confirmation).
+*   **Synchronize prompt:** when a status effect is inflicted on Umbreon, the game stops and asks the player who inflicted it: pay 3 EP, or receive the same status effect (the pay option is greyed out without 3 EP). The question is answered with the SYNC_PAY / SYNC_DECLINE actions; the opponent AI answers it too.
+*   **Card effect text:** the Effect printed on every move card is executed by the engine (`src/CardEffects.js`). Where a card's text differs from this document, the card wins. Optional choices a card offers ("you may spend 3 additional AP", Rocky Helmet, Knock Off's 3 AP, picking a card for HM / TM / Great Ball / Poke Ball) are asked as questions before the final confirmation. Air Balloon, Repeat Ball, Escape Rope (when defending) and Scope Lens (when attacking) are implemented too.
+
 ## 3. Economy (EP & AP)
 *   **Energy Points (EP):** Used for placing moves (2 EP), drawing extra cards (3 EP), refining cards (5 EP), and leveling up[cite: 62, 64].
 *   **Ability Points (AP):** Used for performing attacks, using defense moves, activating move abilities, and leveling up[cite: 62]. 
@@ -87,7 +94,7 @@ Tokens are one-time use advantages applied either before damage calculation or d
 *   **AP Boost / Drain:** Gain 2 additional AP / 1 less AP during next upkeep, then discard[cite: 70].
 
 ## 10. Playable Pokémon Passives
-*   **Charizard (Blaze):** When at or below 1/4 of health, all Fire Type moves deal an extra 2 damage[cite: 77]. Charizard's deck primarily uses Fire, Flying, and Dragon type moves[cite: 58].
+*   **Charizard (Blaze):** When at or below 1/4 of its starting health (5 of 20, not the 30 cap), all Fire Type moves deal an extra 2 damage[cite: 77]. Charizard's deck primarily uses Fire, Flying, and Dragon type moves[cite: 58].
 *   **Gengar (Cursed Body):** When an opponent attacks Gengar, they cannot use the same attack move two turns in a row[cite: 80]. Gengar's deck primarily uses Ghost, Poison, and Dark type moves[cite: 58].
 *   **Pikachu (Lightning Rod):** When Pikachu uses 3 Electric Type moves in a row, its Special Attack increases by 4 points for its 4th attack[cite: 83]. Pikachu's deck primarily uses Electric, Steel, Fairy, and Psychic type moves[cite: 59].
 *   **Umbreon (Synchronize):** If Umbreon is inflicted with a status effect, the opponent who inflicted it receives the same effect unless they pay 3 EP[cite: 86]. Umbreon's deck primarily uses Dark type moves[cite: 59].

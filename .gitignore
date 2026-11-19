@@ -21,6 +21,9 @@ build/
 *.wav
 *.ogg
 *.mp4
+# The game loads these optimized images at runtime (and on Vercel), so they MUST be committed.
+# public/assets/raw (the big source files) stays ignored.
+!public/assets/optimized/**/*.webp
 
 # Old code snapshots and logs
 codebase_snapshot.txt

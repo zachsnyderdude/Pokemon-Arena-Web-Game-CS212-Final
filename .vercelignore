@@ -1,0 +1,8 @@
+# Not needed on the server (only matters for "vercel deploy" from this folder; Git deploys use .gitignore)
+node_modules
+client/node_modules
+client/dist
+public/assets/raw
+test
+eng.traineddata
+.env

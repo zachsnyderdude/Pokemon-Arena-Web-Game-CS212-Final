@@ -39,18 +39,26 @@
  * discardActive   true while a mat card is being dragged (highlights the discard pile)
  * onCardContext   (card, zone, event) => void — right click on a mat card
  * glowIds         { [cardId]: 'red' | 'blue' } — attack / defense highlight
- * controls        (player's mat only) Level Up + Stat Points + "+" buttons shown to the right:
- *                 { levelUp: {ok, reason, cost}, onLevelUp, addStat: (key) => {ok, reason}, onAddStat }
+ * onHover         (card|null, rect) => void — drives the enlarged hover preview
+ * controls        (player's mat only) Level Up + Stat Points + "+" + Undo buttons shown to the right:
+ *                 { levelUp: {ok, reason}, onLevelUp, addStat: (key) => {ok, reason}, onAddStat, undoLabel, onUndo }
  */
 import Card         from './Card'
 import TokenBadge   from './TokenBadge'
 import Tooltip      from './Tooltip'
 import ResourceDial from './ResourceDial'
 import { STATUS_DETAILS, TOKEN_DETAILS, STAT_INFO, thresholdBonus, THRESHOLD_TEXT } from '../data/rulesText'
-import { isBlazeActive, BLAZE_BONUS, BONUS_COLOUR } from '../data/combatBonuses'
+import { BONUS_COLOUR } from '../data/combatBonuses'
 
 /* Width of the Level Up / Stat Points / "+" column that sits to the RIGHT of the
  * player's mat. App.jsx reserves the same width next to the mat. */
+/* The Sell Cards / Use Item slots hang off the LEFT edge of the player's mat, so the mat
+ * is drawn 1.17× narrower than the space to leave room for them (each slot is the same
+ * size as a mat card slot: 219 × 313 of 1536 × 864). */
+// two columns of slots hang off the left edge: Held Item (outer) and Use Item / Sell Cards (inner)
+export const SLOT_RESERVE = 1.34
+export const MAT_WIDTH_WITH_SLOTS = `min(calc(100cqw / ${SLOT_RESERVE}), calc(100cqh * 16 / 9))`
+
 export const CONTROLS_W = 'clamp(5.5rem, 8vw, 8.5rem)'
 
 /* ─── Mat geometry (artwork pixels) ───────────────────────────────── */
@@ -151,15 +159,17 @@ function Marker({ x, y, d, colour }) {
 }
 
 /* ─── HP strip (the mat has no printed HP spot, so it gets a slim strip) ─ */
-function HpStrip({ hp, maxHp, colour, label }) {
-  const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100))
+function HpStrip({ hp, startingHp, maxHp, colour, label }) {
+  // Shown out of the STARTING HP (20): 20/20 is a full bar; healing past 20
+  // (up to the cap of 30) keeps the bar full and just raises the first number.
+  const pct = Math.max(0, Math.min(100, (hp / startingHp) * 100))
   const bar = pct > 50 ? '#22c55e' : pct > 25 ? '#f59e0b' : '#ef4444'
   const tip = (
     <div>
-      <div className="font-bold text-white mb-0.5">HP: {hp} / {maxHp}</div>
+      <div className="font-bold text-white mb-0.5">HP: {hp} / {startingHp}</div>
       <ul className="text-white/60 text-[10px] space-y-0.5 leading-snug">
-        <li>• Starting HP is 20</li>
-        <li>• Max HP is Starting HP + 10 (default cap of 30)</li>
+        <li>• Starting HP is {startingHp}</li>
+        <li>• Max HP is Starting HP + 10 (default cap of {maxHp}), so it can read e.g. {startingHp + 5}/{startingHp}</li>
         <li>• Level up heals 3 HP (cannot exceed the cap)</li>
         <li>• Reduce the opponent to 0 HP to win</li>
       </ul>
@@ -179,7 +189,7 @@ function HpStrip({ hp, maxHp, colour, label }) {
         <div style={{ flex: 1, height: '45%', borderRadius: 999, background: 'rgba(255,255,255,0.15)', overflow: 'hidden' }}>
           <div style={{ width: `${pct}%`, height: '100%', background: bar, transition: 'width 0.5s' }} />
         </div>
-        <span style={{ color: bar }}>HP {hp}/{maxHp}</span>
+        <span style={{ color: bar }}>HP {hp}/{startingHp}</span>
       </div>
     </Tooltip>
   )
@@ -228,7 +238,7 @@ function StatPlusButton({ row, value, state, onClick }) {
 }
 
 /* ─── Level Up button + Stat Points counter (outside the mat) ──────── */
-function LevelUpBox({ level, statPoints, state, onClick }) {
+function LevelUpBox({ level, statPoints, state, onClick, refine, onRefine }) {
   const ok = state.ok
   return (
     <div
@@ -246,7 +256,7 @@ function LevelUpBox({ level, statPoints, state, onClick }) {
         content={
           <Tip title={level >= 8 ? 'Max level reached' : `Level Up to ${level + 1}`}>
             {ok
-              ? 'Costs 5 EP and 5 AP. Heals 3 HP and gives you stat points to spend with the + buttons.'
+              ? `Costs ${state.cost?.ep ?? 5} EP and ${state.cost?.ap ?? 5} AP. Heals 3 HP and gives you stat points to spend with the + buttons.`
               : state.reason}
           </Tip>
         }
@@ -268,7 +278,7 @@ function LevelUpBox({ level, statPoints, state, onClick }) {
           }}
         >
           Level Up
-          <div style={{ fontSize: '0.62em', fontWeight: 700, opacity: 0.8 }}>5 EP + 5 AP</div>
+          <div style={{ fontSize: '0.62em', fontWeight: 700, opacity: 0.8 }}>{state.cost?.ep ?? 5} EP + {state.cost?.ap ?? 5} AP</div>
         </button>
       </Tooltip>
 
@@ -296,14 +306,154 @@ function LevelUpBox({ level, statPoints, state, onClick }) {
           Stat Points: {statPoints}
         </div>
       </Tooltip>
+
+      {refine && (
+        <Tooltip
+          side="right"
+          maxW={260}
+          content={
+            <Tip title="Refine">
+              {refine.ok
+                ? 'Costs 5 EP. Look at the top 3 cards of your deck, keep 1 in your hand and put the other 2 on the bottom of the deck.'
+                : refine.reason}
+            </Tip>
+          }
+        >
+          <button
+            type="button"
+            aria-disabled={!refine.ok}
+            onClick={onRefine}
+            data-refine-button
+            className="font-black leading-tight text-center select-none"
+            style={{
+              padding: '0.45rem 0.3rem',
+              borderRadius: '0.6rem',
+              fontSize: 'clamp(0.7rem, 1.5cqw, 1rem)',
+              color: refine.ok ? '#04222a' : 'rgba(255,255,255,0.4)',
+              background: refine.ok ? 'linear-gradient(#67e8f9,#22d3ee)' : 'rgba(0,0,0,0.55)',
+              border: `2px solid ${refine.ok ? '#a5f3fc' : 'rgba(255,255,255,0.2)'}`,
+              boxShadow: refine.ok ? '0 0 12px #22d3ee' : 'none',
+              cursor: refine.ok ? 'pointer' : 'not-allowed',
+            }}
+          >
+            Refine
+            <div style={{ fontSize: '0.62em', fontWeight: 700, opacity: 0.8 }}>{refine.cost?.ep ?? 5} EP</div>
+          </button>
+        </Tooltip>
+      )}
     </div>
+  )
+}
+
+/* ─── Sell Cards / Use Item slot: outside the mat, left edge, card-slot sized ─── */
+const SIDE_SLOT_W = (219 / 1536) * 100   // % of mat width — same as a printed card slot
+const SIDE_SLOT_H = (313 / 864) * 100    // % of mat height
+function SideSlot({
+  top, col = 0, side = 'left', title, hint, icon, tip, active, onDropCard,
+  card = null, badge = null, canDrag = false, onCardClick, onCardHover, onCardDragStart, onCardDragEnd,
+}) {
+  const left = side === 'right' ? 100 + 2.4 : -((SIDE_SLOT_W + 2.4) * (col + 1))
+  return (
+    <Tooltip content={card ? null : tip} side="right" maxW={260}>
+      <div
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); onDropCard?.() }}
+        className={active ? 'animate-pulse' : ''}
+        style={{
+          position: 'absolute',
+          left: `${left}%`,
+          top: `${top}%`,
+          width: `${SIDE_SLOT_W}%`,
+          height: `${SIDE_SLOT_H}%`,
+          borderRadius: '8%',
+          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4%',
+          textAlign: 'center',
+          color: '#fff',
+          background: active ? 'rgba(250,204,21,0.18)' : (card ? 'transparent' : 'rgba(0,0,0,0.5)'),
+          border: card ? 'none' : `0.3cqw dashed ${active ? '#facc15' : 'rgba(255,255,255,0.65)'}`,
+          boxShadow: active ? '0 0 1.4cqw #facc15' : 'none',
+          cursor: 'default',
+        }}
+      >
+        {card ? (
+          <>
+            {/* the Held item sits here, face up, while it is in use */}
+            <Card
+              cardData={card}
+              size="fill"
+              draggable={canDrag}
+              onClick={onCardClick}
+              onHover={onCardHover}
+              onDragStart={onCardDragStart}
+              onDragEnd={onCardDragEnd}
+            />
+            {badge && (
+              <div
+                className="absolute left-1/2 -translate-x-1/2 rounded-full bg-black/80 border border-yellow-300/70 text-yellow-200 font-black pointer-events-none"
+                style={{ bottom: '-4%', fontSize: '1.3cqw', padding: '0.2cqw 1cqw', whiteSpace: 'nowrap' }}
+              >
+                {badge}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div style={{ fontSize: '3cqw', lineHeight: 1 }}>{icon}</div>
+            <div style={{ fontSize: '1.7cqw', fontWeight: 900, lineHeight: 1.1 }}>{title}</div>
+            <div style={{ fontSize: '1.1cqw', opacity: 0.7, lineHeight: 1.15, padding: '0 6%' }}>{hint}</div>
+          </>
+        )}
+      </div>
+    </Tooltip>
+  )
+}
+
+/* ─── Undo button: same column as Level Up, pinned to the bottom ──── */
+function UndoBox({ label, onClick }) {
+  const ok = !!label
+  return (
+    <Tooltip
+      side="right"
+      maxW={240}
+      content={
+        <Tip title="Undo">
+          {ok
+            ? `Takes back: ${label}. Undo can't go back a phase or undo a chosen attack / defense.`
+            : 'Nothing to undo. Undo covers placing, moving or discarding a mat card, levelling up and spending Stat Points.'}
+        </Tip>
+      }
+    >
+      <button
+        type="button"
+        aria-disabled={!ok}
+        onClick={onClick}
+        className="font-black leading-tight text-left select-none"
+        style={{
+          position: 'absolute',
+          left: 'calc(100% + 0.8cqw)',
+          bottom: 0,
+          width: CONTROLS_W,
+          padding: '0.45rem 0.6rem',
+          borderRadius: '0.6rem',
+          fontSize: 'clamp(0.7rem, 1.5cqw, 1rem)',
+          color: ok ? '#03202e' : 'rgba(255,255,255,0.4)',
+          background: ok ? 'linear-gradient(#7dd3fc,#38bdf8)' : 'rgba(0,0,0,0.55)',
+          border: `2px solid ${ok ? '#bae6fd' : 'rgba(255,255,255,0.2)'}`,
+          boxShadow: ok ? '0 0 10px #38bdf8' : 'none',
+          cursor: ok ? 'pointer' : 'not-allowed',
+        }}
+      >
+        ↩ Undo
+        {ok && <div style={{ fontSize: '0.62em', fontWeight: 700, opacity: 0.8 }} className="truncate">{label}</div>}
+      </button>
+    </Tooltip>
   )
 }
 
 /* ─── One card slot (attack or defense) ───────────────────────────── */
 function MatSlot({
   rect, card, zone, index, canPlace, onCardClick, onDropCard,
-  canDrag, onCardDragStart, onCardDragEnd, onContext, glow,
+  canDrag, onCardDragStart, onCardDragEnd, onContext, glow, onHover, bonus,
 }) {
   const style = box(rect)
 
@@ -314,11 +464,13 @@ function MatSlot({
           cardData={card}
           size="fill"
           onClick={onCardClick}
+          onHover={onHover}
           draggable={canDrag}
           onDragStart={() => onCardDragStart?.(card, zone, index)}
           onDragEnd={onCardDragEnd}
           onContextMenu={onContext ? (c, e) => onContext(c, zone, e) : undefined}
           glow={glow}
+          bonus={bonus}
         />
       </div>
     )
@@ -398,7 +550,7 @@ function DeckPile({ count, canDraw, onClick }) {
 }
 
 /* ─── Discard pile ────────────────────────────────────────────────── */
-function DiscardPile({ cards, onCardClick, onDropCard, dropActive }) {
+function DiscardPile({ cards, onCardClick, onDropCard, dropActive, onHover, onContext }) {
   const top = cards[cards.length - 1] ?? null
   const tip = (
     <div>
@@ -421,6 +573,9 @@ function DiscardPile({ cards, onCardClick, onDropCard, dropActive }) {
           boxShadow: dropActive ? '0 0 0 0.35cqw #facc15, 0 0 1.5cqw #facc15' : 'none',
         }}
         onClick={() => top && onCardClick?.(top)}
+        onContextMenu={(e) => { e.preventDefault(); onContext?.(e) }}
+        onMouseEnter={(e) => top && onHover?.(top, e.currentTarget.getBoundingClientRect())}
+        onMouseLeave={() => onHover?.(null)}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); onDropCard?.() }}
       >
@@ -468,15 +623,21 @@ export default function PlayerMat({
   onCardContext,
   glowIds      = {},
   controls     = null,
+  onHover,
+  slotsReserve = false,
+  sideSlots    = null,
+  onDiscardContext,
+  cardInfo     = null,
 }) {
   const info = POKEMON_DISPLAY[pokemonId] ?? POKEMON_DISPLAY.charizard
 
   const {
-    hp = 20, maxHp = 30, ep = 5, ap = 5, level = 0, statPoints = 0,
+    hp = 20, startingHp = 20, maxHp = 30, ep = 5, ap = 5, level = 0, statPoints = 0,
+    blazeActive = false, blazeThreshold = 5, heldItem = null,
     stats = {}, mat = {}, discard = [], deckCount = 0,
     statusEffects = {}, tokens = {},
   } = playerState
-  const blazeOn = isBlazeActive(pokemonId, hp, maxHp)
+  const blazeOn = blazeActive
 
   const statusObj = statusEffects instanceof Map
     ? Object.fromEntries(statusEffects)
@@ -496,7 +657,9 @@ export default function PlayerMat({
       style={{
         // Fit the whole mat inside the available area (never cropped);
         // leftover space shows the page background.
-        width: 'min(100cqw, calc(100cqh * 16 / 9))',
+        width: slotsReserve ? MAT_WIDTH_WITH_SLOTS : 'min(100cqw, calc(100cqh * 16 / 9))',
+        marginLeft: sideSlots && !sideSlots.heldOnly ? `calc(${MAT_WIDTH_WITH_SLOTS} * ${SLOT_RESERVE - 1})` : undefined,
+        marginRight: sideSlots && sideSlots.heldOnly ? `calc(${MAT_WIDTH_WITH_SLOTS} * 0.17)` : undefined,
         aspectRatio: '16 / 9',
         containerType: 'inline-size',
         outline: isActive ? `3px solid ${info.colour}` : 'none',
@@ -517,8 +680,8 @@ export default function PlayerMat({
         {pokemonId === 'charizard' && (
           <div className="mt-1 font-bold" style={{ color: blazeOn ? BONUS_COLOUR.blaze : '#9ca3af' }}>
             {blazeOn
-              ? `Blaze is ACTIVE: Fire moves deal +${BLAZE_BONUS} damage (HP ${hp} is at or below 1/4 of ${maxHp}).`
-              : `Blaze is not active: HP ${hp} is above 1/4 of ${maxHp}.`}
+              ? `Blaze is ACTIVE: Fire moves deal +2 damage (HP ${hp} is at or below 1/4 of the starting ${startingHp}, which is ${blazeThreshold}).`
+              : `Blaze is not active: it turns on at ${blazeThreshold} HP or less (1/4 of the starting ${startingHp}). HP is ${hp}.`}
           </div>
         )}
       </Tip>} side="right" maxW={260}>
@@ -595,7 +758,7 @@ export default function PlayerMat({
       <Marker x={lvlPos.x} y={lvlPos.y} d={34} colour="#22d3ee" />
 
       {/* ── HP strip ── */}
-      <HpStrip hp={hp} maxHp={maxHp} colour={info.colour} label={playerLabel} />
+      <HpStrip hp={hp} startingHp={startingHp} maxHp={maxHp} colour={info.colour} label={playerLabel} />
 
       {/* ── Status effects + boost / drain tokens ── */}
       {(activeStatuses.length > 0 || activeTokens.length > 0) && (
@@ -651,6 +814,8 @@ export default function PlayerMat({
           onCardDragEnd={onMatDragEnd}
           onContext={onCardContext}
           glow={card ? glowIds[card.id] : null}
+          onHover={onHover}
+          bonus={card && cardInfo ? cardInfo(card) : null}
         />
       ))}
 
@@ -670,12 +835,14 @@ export default function PlayerMat({
           onCardDragEnd={onMatDragEnd}
           onContext={onCardContext}
           glow={card ? glowIds[card.id] : null}
+          onHover={onHover}
+          bonus={card && cardInfo ? cardInfo(card) : null}
         />
       ))}
 
       {/* ── Deck + discard on their printed outlines ── */}
       <DeckPile count={deckCount} canDraw={canDraw} onClick={onDeckClick} />
-      <DiscardPile cards={discard} onCardClick={onCardClick} onDropCard={onDiscardDrop} dropActive={discardActive} />
+      <DiscardPile cards={discard} onCardClick={onCardClick} onDropCard={onDiscardDrop} dropActive={discardActive} onHover={onHover} onContext={onDiscardContext} />
 
       {/* ── EP / AP dials resting on the rectangular points zone ── */}
       <div
@@ -687,6 +854,81 @@ export default function PlayerMat({
         <ResourceDial pokemonId={pokemonId} type="ep" value={ep} />
         <ResourceDial pokemonId={pokemonId} type="ap" value={ap} />
       </div>
+
+      {/* ── Use Item (top) and Sell Cards (bottom): outside the mat's left edge,
+            card-slot sized and evenly spaced down the mat's height ── */}
+      {sideSlots && sideSlots.heldOnly && (
+        <SideSlot
+          side="right"
+          top={(100 - SIDE_SLOT_H) / 2}
+          icon="✋"
+          title="Held Item"
+          hint="Their held item shows here"
+          card={heldItem?.card ?? null}
+          badge={heldItem ? (heldItem.remaining != null ? `${heldItem.remaining} upkeep${heldItem.remaining === 1 ? '' : 's'} left` : 'in use') : null}
+          onCardClick={sideSlots.onHeldClick}
+          onCardHover={sideSlots.onHeldHover}
+          tip={
+            <Tip title="Opponent's Held Item">
+              The Held item your opponent is using sits here, face up, until it is used up or discarded.
+            </Tip>
+          }
+        />
+      )}
+      {sideSlots && !sideSlots.heldOnly && (
+        <>
+          <SideSlot
+            col={1}
+            top={(100 - SIDE_SLOT_H) / 2}
+            icon="✋"
+            title="Held Item"
+            hint="Held items you use sit here"
+            active={sideSlots.heldActive}
+            onDropCard={sideSlots.onHeldDrop}
+            card={heldItem?.card ?? null}
+            badge={heldItem ? (heldItem.remaining != null ? `${heldItem.remaining} upkeep${heldItem.remaining === 1 ? '' : 's'} left` : 'in use') : null}
+            canDrag={sideSlots.canDragHeld}
+            onCardClick={sideSlots.onHeldClick}
+            onCardHover={sideSlots.onHeldHover}
+            onCardDragStart={sideSlots.onHeldDragStart}
+            onCardDragEnd={sideSlots.onHeldDragEnd}
+            tip={
+              <Tip title="Held Item">
+                Use a Held item from your hand and it sits here while it is active, so you can see it. It is discarded
+                when its last turn is up. You can also drag it to the discard pile. Only 1 Held item at a time.
+              </Tip>
+            }
+          />
+          <SideSlot
+            top={(100 - 2 * SIDE_SLOT_H) / 3}
+            icon="🎒"
+            title="Use Item"
+            hint="Drag an item here"
+            active={sideSlots.useActive}
+            onDropCard={sideSlots.onUseDrop}
+            tip={
+              <Tip title="Use Item">
+                Drag an item card from your hand here to use it. Only 1 item can be used each turn, and the item&apos;s
+                EP cost is paid. Items go to the discard pile; Held items go to the Held Item slot instead.
+              </Tip>
+            }
+          />
+          <SideSlot
+            top={(100 - 2 * SIDE_SLOT_H) / 3 * 2 + SIDE_SLOT_H}
+            icon="💰"
+            title="Sell Cards"
+            hint="Drag a hand card here"
+            active={sideSlots.sellActive}
+            onDropCard={sideSlots.onSellDrop}
+            tip={
+              <Tip title="Sell Cards">
+                Drag a card from your hand here to sell it for <b>1 EP and 1 AP</b>. Sold cards go face up into the
+                discard pile. Cards on your mat can&apos;t be sold, only discarded.
+              </Tip>
+            }
+          />
+        </>
+      )}
 
       {/* ── Level Up / Stat Points / "+" buttons: just outside the mat's right edge ── */}
       {controls && (
@@ -705,7 +947,10 @@ export default function PlayerMat({
             statPoints={statPoints}
             state={controls.levelUp}
             onClick={controls.onLevelUp}
+            refine={controls.refine}
+            onRefine={controls.onRefine}
           />
+          <UndoBox label={controls.undoLabel} onClick={controls.onUndo} />
         </>
       )}
     </div>

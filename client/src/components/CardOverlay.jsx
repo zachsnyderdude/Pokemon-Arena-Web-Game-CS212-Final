@@ -3,26 +3,27 @@
  *
  * Opens when a card is clicked. Shows the card much larger on a dimmed
  * backdrop. Each printed part of the card (AP cost, type, stat, damage /
- * defends, effect, EP cost, item category) is an invisible hotspot that shows
- * its own hover tooltip. Colored keywords from the effect text are listed
- * below the card as chips with their own tooltips.
+ * defends, EP cost, item category) is an invisible hotspot that shows its own
+ * hover tooltip. Each colored KEYWORD in the effect text (Burn, Attack Boost,
+ * AP, Sp Atk …) is also a hotspot, placed exactly on the printed word
+ * (card.keywordSpots in cards.json), and explains the keyword from SPECS.
  *
  * Hotspot rectangles are percentages of the 750 × 1050 card artwork.
  *
  * Props
  * ─────
  * card     {object|null}  card from cards.json (null hides the overlay)
- * player   {object}       the card owner's state: { ep, ap, stats, hp, maxHp, pokemonId,
- *                         statusEffects } (for "you have N" and the stat / Blaze bonuses)
+ * player   {object}       the card owner's { ep, ap, stats, statusEffects } (for "you have N")
+ * info     {object}       engine card info: game.cardInfo(card, side) — damage / block parts, notes, cost
  * onClose  {function}
  */
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import Tooltip from './Tooltip'
-import {
-  STAT_LABEL, STAT_INFO, thresholdBonus, THRESHOLD_TEXT, lookupKeyword,
-} from '../data/rulesText'
-import { cardBonuses, BONUS_COLOUR, BLAZE_BONUS } from '../data/combatBonuses'
+import { BonusLine, PartSentences } from './BonusLine'
+import CardBonusBadge from './CardBonusBadge'
+import { STAT_LABEL, STAT_INFO, thresholdBonus, keywordInfo } from '../data/rulesText'
+import { costColour } from '../data/combatBonuses'
 
 const CW = 750
 const CH = 1050
@@ -38,10 +39,8 @@ const rect = ([x, y, w, h]) => ({
 const Z = {
   apCost:   [10, 20, 140, 175],
   type:     [600, 20, 135, 175],
-  name:     [155, 50, 440, 115],
   stat:     [45, 668, 325, 97],
   damage:   [378, 668, 327, 97],
-  effect:   [40, 770, 670, 240],
   // item cards
   epCost:   [15, 540, 140, 170],
   category: [208, 668, 332, 97],
@@ -49,12 +48,6 @@ const Z = {
 }
 
 const TYPE_TEXT = 'Attacks are compared with the defender’s type: Enhanced +2 damage, Weakened -2, Neutral 0.'
-
-const RESOURCE_TEXT = {
-  ap: 'Ability Points (AP): spent to perform attacks, use defense moves and activate move abilities.',
-  ep: 'Energy Points (EP): spent to place moves, draw extra cards, refine and level up.',
-  hp: 'Health Points (HP): reduce the opponent to 0 to win. Max HP is Starting HP + 10.',
-}
 
 function Tip({ title, children }) {
   return (
@@ -65,41 +58,32 @@ function Tip({ title, children }) {
   )
 }
 
-/** "3 +2 +2" — base value followed by each bonus in its own colour. */
-export function BonusLine({ b }) {
-  return (
-    <span>
-      {b.base}
-      {b.stat > 0 && <span style={{ color: BONUS_COLOUR.stat, fontWeight: 800 }}> +{b.stat}</span>}
-      {b.blaze > 0 && <span style={{ color: BONUS_COLOUR.blaze, fontWeight: 800 }}> +{b.blaze}</span>}
-      {(b.stat > 0 || b.blaze > 0) && <span className="text-white/60"> = </span>}
-      {(b.stat > 0 || b.blaze > 0) && <b>{b.total}</b>}
-    </span>
-  )
-}
-
 function cap(s) {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''
 }
 
-function keywordTip(kw) {
-  const found = lookupKeyword(kw.term)
-  if (found) return <Tip title={found.label}>{found.desc}</Tip>
-  const key = kw.term.toLowerCase()
-  if (RESOURCE_TEXT[key]) return <Tip title={kw.term.toUpperCase()}>{RESOURCE_TEXT[key]}</Tip>
-  if (kw.kind === 'type') return <Tip title={`${cap(kw.term)} type`}>{TYPE_TEXT}</Tip>
-  return null
+/** Status-effect lines that change this card's output (Burn, Frozen, Sleep …). */
+function Notes({ notes }) {
+  if (!notes?.length) return null
+  return (
+    <div className="mt-1 text-yellow-300 font-semibold">
+      {notes.map((n, i) => <div key={i}>{n}</div>)}
+    </div>
+  )
 }
 
-function Zone({ rectXYWH, tip, side = 'right', maxW = 260 }) {
+function Zone({ rectXYWH, tip, side = 'right', maxW = 260, keyword = false }) {
   return (
     <Tooltip content={tip} side={side} maxW={maxW}>
-      <div style={{ ...rect(rectXYWH), cursor: 'help' }} />
+      <div
+        style={{ ...rect(rectXYWH), cursor: 'help' }}
+        className={keyword ? 'rounded-sm hover:bg-white/15 hover:outline hover:outline-2 hover:outline-white/70' : ''}
+      />
     </Tooltip>
   )
 }
 
-export default function CardOverlay({ card, player = {}, onClose }) {
+export default function CardOverlay({ card, player = {}, info, onClose }) {
   useEffect(() => {
     if (!card) return
     const onKey = (e) => { if (e.key === 'Escape') onClose?.() }
@@ -113,19 +97,12 @@ export default function CardOverlay({ card, player = {}, onClose }) {
   const isItem = card.cardType === 'item'
   const isDefense = card.cardType === 'defense' || card.cardType === 'specialDefense'
   const statVal = Math.max(0, Math.min(6, stats[card.stat] ?? 0))
-  const bonus = cardBonuses(card, player)
-  const hasBonus = bonus.stat > 0 || bonus.blaze > 0
+  // What the card does for its owner right now (damage / block breakdown, notes, real cost) comes
+  // from the engine: game.cardInfo(card, side)
+  const bonus = info ?? { kind: null, base: 0, parts: [], total: 0, notes: [], statKey: null }
+  const cost = info?.cost ?? { base: card.apCost ?? card.epCost ?? 0, cost: card.apCost ?? card.epCost ?? 0, delta: 0, paralysed: false, discount: 0 }
   const paralysed = (statusEffects.paralysis ?? 0) > 0
-  const keywords = (card.effectKeywords ?? []).filter(k => keywordTip(k))
-
-  // de-duplicate chips by lowercased term
-  const seen = new Set()
-  const chips = keywords.filter(k => {
-    const key = k.term.toLowerCase()
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
+  const statLabel = STAT_LABEL[bonus.statKey] ?? ''
 
   return createPortal(
     <div
@@ -162,15 +139,15 @@ export default function CardOverlay({ card, player = {}, onClose }) {
                 card.copiesLastDefense ? (
                   <Tip title="AP Cost: ?">
                     Copy Cat copies the defense card your opponent used last, so its cost is that card&apos;s
-                    AP cost <b>+ {card.extraAp ?? 1} extra AP</b>. Paralysis adds 1 more.
+                    AP cost <b>+ {card.extraAp ?? 1} extra AP</b>.
+                    {paralysed && <b className="text-yellow-300"> You are Paralysed: +1 more AP.</b>}
                     <b className="text-cyan-300"> You have {ap} AP.</b>
                   </Tip>
                 ) : (
-                  <Tip title={`AP Cost: ${card.apCost ?? '?'}${paralysed ? ' +1' : ''}`}>
+                  <Tip title={<>{'AP Cost: '}<span style={{ color: costColour(cost) }}>{cost.cost}</span></>}>
                     AP is paid when you {isDefense ? 'use this defense move' : 'declare this attack'}.
-                    {paralysed
-                      ? <b className="text-yellow-300"> You are Paralysed: +1 AP, so it costs {(card.apCost ?? 0) + 1} AP.</b>
-                      : ' Paralysis adds 1 AP.'}
+                    {cost.paralysed && <b className="text-red-300"> You are Paralysed: +1 AP, so it costs {cost.cost} AP instead of {cost.base}.</b>}
+                    {cost.discount > 0 && <b className="text-green-300"> An item makes this attack cost {cost.discount} less AP ({cost.base} → {cost.cost}).</b>}
                     {' '}<b className="text-cyan-300">You have {ap} AP.</b>
                   </Tip>
                 )
@@ -189,10 +166,8 @@ export default function CardOverlay({ card, player = {}, onClose }) {
                   {STAT_INFO[card.stat]}
                   <br />
                   <b className="text-green-300">
-                    You have {statVal}/6 (bonus +{thresholdBonus(statVal)})
+                    Level {statVal}/6 (Bonus +{thresholdBonus(statVal)})
                   </b>
-                  <br />
-                  <span className="text-white/50">{THRESHOLD_TEXT}</span>
                 </Tip>
               }
             />
@@ -206,20 +181,21 @@ export default function CardOverlay({ card, player = {}, onClose }) {
                     be used until your opponent has used a defense card.
                   </Tip>
                 ) : isDefense ? (
-                  <Tip title={<>Defends: <BonusLine b={bonus} /></>}>
-                    The printed block value is subtracted from the incoming card damage
-                    {bonus.stat > 0 && <>, plus <b style={{ color: BONUS_COLOUR.stat }}>+{bonus.stat}</b> from your {STAT_LABEL[bonus.statKey]} stat</>}.
+                  <Tip title={<>{'Defends: '}<BonusLine b={bonus} /></>}>
+                    The base block value is subtracted from the incoming card damage
+                    {bonus.parts.length > 0 && <PartSentences b={bonus} statLabel={statLabel} lead=", plus " />}.
                     Defense cards block card damage only and do not affect stat damage.
+                    <Notes notes={bonus.notes} />
                   </Tip>
                 ) : (
-                  <Tip title={<>Damage: <BonusLine b={bonus} /></>}>
-                    Printed damage{' '}
-                    {bonus.stat > 0 && <><b style={{ color: BONUS_COLOUR.stat }}>+{bonus.stat}</b> from your {STAT_LABEL[bonus.statKey]} stat </>}
-                    {bonus.blaze > 0 && <><b style={{ color: BONUS_COLOUR.blaze }}>+{BLAZE_BONUS}</b> from Blaze (HP at or below 1/4) </>}
-                    {bonus.burned && <b className="text-red-300">(Burn: stat bonuses are off) </b>}
-                    {!hasBonus && !bonus.burned && '(no bonuses right now) '}
-                    — then typing (+2 / -2) is added and the opponent&apos;s matching stat and defense card are
+                  <Tip title={<>{'Damage: '}<BonusLine b={bonus} /></>}>
+                    Base damage{' '}
+                    {bonus.parts.length > 0
+                      ? <PartSentences b={bonus} statLabel={statLabel} />
+                      : '(no bonuses right now)'}.
+                    {' '}Then typing (+2 / -2) is added and the opponent&apos;s matching stat and defense card are
                     subtracted. Dealing damage grants 1 EP.
+                    <Notes notes={bonus.notes} />
                   </Tip>
                 )
               }
@@ -233,8 +209,11 @@ export default function CardOverlay({ card, player = {}, onClose }) {
               rectXYWH={Z.epCost}
               side="right"
               tip={
-                <Tip title={`EP Cost: ${card.epCost ?? 0}`}>
+                <Tip title={<>{'EP Cost: '}<span style={{ color: costColour(cost) }}>{cost.cost}</span></>}>
                   EP is paid when you use this item. Only 1 item can be used each turn.
+                  {cost.delta !== 0 && (
+                    <b className={cost.delta > 0 ? 'text-red-300' : 'text-green-300'}> It costs {cost.cost} EP instead of {cost.base}.</b>
+                  )}
                   <b className="text-amber-300"> You have {ep} EP.</b>
                 </Tip>
               }
@@ -254,37 +233,25 @@ export default function CardOverlay({ card, player = {}, onClose }) {
           </>
         )}
 
-        {/* Live bonus badge placed beside the printed damage / defends number */}
-        {!isItem && hasBonus && (
-          <div
-            className="absolute pointer-events-none flex flex-col items-start justify-center font-black"
-            style={{ ...rect([640, 668, 70, 97]), fontSize: '5.5cqw', lineHeight: 1.05, textShadow: '0 0 4px #000, 0 0 2px #000' }}
-          >
-            {bonus.stat > 0  && <span style={{ color: BONUS_COLOUR.stat }}>+{bonus.stat}</span>}
-            {bonus.blaze > 0 && <span style={{ color: BONUS_COLOUR.blaze }}>+{bonus.blaze}</span>}
-          </div>
-        )}
+        {/* Live bonus badge beside the number printed in the Damage / Defends box */}
+        {!isItem && <CardBonusBadge bonus={bonus} />}
 
-        <Zone
-          rectXYWH={Z.effect}
-          side="top"
-          maxW={280}
-          tip={<Tip title="Effect">{card.effect}</Tip>}
-        />
+        {/* One hotspot per colored keyword printed in the Effect box */}
+        {(card.keywordSpots ?? []).flatMap((spot) => {
+          const info = keywordInfo(spot.term, spot.kind)
+          if (!info) return []
+          return spot.rects.map((r, i) => (
+            <Zone
+              key={`${spot.term}-${i}`}
+              rectXYWH={r}
+              side="top"
+              maxW={280}
+              keyword
+              tip={<Tip title={info.label}>{info.desc}</Tip>}
+            />
+          ))
+        })}
       </div>
-
-      {/* Keyword chips */}
-      {chips.length > 0 && (
-        <div className="flex flex-wrap justify-center gap-1.5 max-w-xl" onClick={(e) => e.stopPropagation()}>
-          {chips.map(k => (
-            <Tooltip key={k.term} content={keywordTip(k)} side="top" maxW={260}>
-              <span className="px-2 py-0.5 rounded-full bg-white/15 text-white text-xs font-bold cursor-help">
-                {k.term}
-              </span>
-            </Tooltip>
-          ))}
-        </div>
-      )}
     </div>,
     document.body
   )

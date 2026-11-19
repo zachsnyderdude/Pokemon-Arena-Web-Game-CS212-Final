@@ -76,11 +76,11 @@ class Deck {
    * @param {number} keepIndex - index within the top 3 cards to keep (0, 1, or 2)
    * @returns {Card} the kept card
    */
-  refine(keepIndex = 0) {
+  refine(keepIndex = 0, count = 3) {
     if (this.cards.length === 0) {
       throw new Error('Cannot refine an empty deck');
     }
-    const countToExamine = Math.min(3, this.cards.length);
+    const countToExamine = Math.min(count, this.cards.length);
     const topCards = this.cards.splice(0, countToExamine);
 
     if (keepIndex < 0 || keepIndex >= topCards.length) {
@@ -91,6 +91,37 @@ class Deck {
     // Put remaining cards at the bottom of the deck
     this.cards.push(...topCards);
     return keptCard;
+  }
+
+  /**
+   * Builds a real 60-card deck from the card registry (public/assets/cards.json):
+   *   • all 16 of the Pokémon's own cards (5 Atk, 5 Sp Atk, 3 Def, 3 Sp Def)
+   *   • 16 of the 18 General cards, kept per type (5 / 5 / 3 / 3)
+   *   • 28 of the 32 Item cards
+   * The cards left out are chosen at random. The deck is returned shuffled.
+   *
+   * @param {object}   registry    parsed cards.json
+   * @param {string}   pokemonId   'charizard' | 'gengar' | 'pikachu' | 'umbreon'
+   * @param {Function} [randomFn]  PRNG (for deterministic tests)
+   * @returns {Deck}
+   */
+  static fromCardData(registry, pokemonId, randomFn = Math.random) {
+    const own = Object.values(registry[`${pokemonId}sCards`] || {});
+    if (own.length === 0) throw new Error(`No cards found for Pokémon "${pokemonId}"`);
+
+    const general = Object.values(registry.generalCards || {});
+    const generalKept = Object.entries(Rules.DECK_GENERAL_BY_TYPE).flatMap(([type, count]) =>
+      Deck.shuffle(general.filter(c => c.cardType === type), randomFn).slice(0, count)
+    );
+
+    const items = Object.values(registry.itemCards || {}).filter(c => c.cardType === 'item');
+    const itemsKept = Deck.shuffle(items, randomFn).slice(0, Rules.DECK_ITEM_CARDS);
+
+    const cards = [...own, ...generalKept, ...itemsKept].map(d => Card.fromData(d));
+    if (cards.length !== Rules.DECK_TOTAL_CARDS) {
+      throw new Error(`Deck for ${pokemonId} has ${cards.length} cards, expected ${Rules.DECK_TOTAL_CARDS}`);
+    }
+    return new Deck(Deck.shuffle(cards, randomFn));
   }
 
   /**
