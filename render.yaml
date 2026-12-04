@@ -1,0 +1,18 @@
+# Render Blueprint: one Node web service that serves the game and the /api/opponent proxy (server.js).
+# The API key is NOT stored here: "sync: false" makes Render ask for it when the Blueprint is created,
+# and you can change it later in the dashboard (Environment tab) without touching the code.
+services:
+  - type: web
+    name: pokemon-arena
+    runtime: node
+    plan: free
+    buildCommand: cd client && npm install --include=dev && npm run build
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: google/gemma-4-31b-it:free

@@ -4,7 +4,8 @@
   "description": "Pokémon Arena! is a digitized, web-based adaptation of the physical head-to-head tabletop battle game. Players select a Pokémon (Charizard, Gengar, Pikachu, or Umbreon) and use custom decks to strategically reduce their opponent's HP to $0$.",
   "main": "index.js",
   "scripts": {
-    "test": "jest --verbose"
+    "test": "jest --verbose",
+    "start": "node server.js"
   },
   "keywords": [],
   "author": "",
