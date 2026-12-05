@@ -13,6 +13,7 @@ export const {
   getOpponentAction,
   getOpponentDecision,
   resetLlmBreaker,
+  isLlmBreakerOpen,
   StatCalculator,
   Phases,
   Rules,

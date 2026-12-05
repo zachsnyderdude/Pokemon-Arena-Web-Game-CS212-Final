@@ -17,7 +17,7 @@ const { snapshotForLlm } = require('./../LlmSnapshot');
 const { SYSTEM_PROMPT } = require('./../LlmPrompt');
 
 const DEFAULT_ENDPOINT = '/api/opponent';
-const DEFAULT_TIMEOUT_MS = 10000;
+const DEFAULT_TIMEOUT_MS = 30000;   // longer than the server proxy's own 25 s OpenRouter timeout
 const MAX_FAILURES = 3;     // after this many failures in a row the LLM is switched off for the game
 const MAX_REASONING = 200;
 
@@ -27,6 +27,12 @@ const breakers = new WeakMap();
 /** Forget earlier failures (e.g. when the player switches the LLM back on). */
 function resetLlmBreaker(game) {
   breakers.delete(game);
+}
+
+/** True once the LLM has failed `maxFailures` times in a row in this game (it is then switched off). */
+function isLlmBreakerOpen(game, maxFailures = MAX_FAILURES) {
+  const breaker = breakers.get(game);
+  return !!breaker && breaker.failures >= maxFailures;
 }
 
 /** Pull the JSON object out of a model reply, tolerating ```json fences and stray prose. */
@@ -136,6 +142,7 @@ async function getLlmDecision(game, {
 module.exports = {
   getLlmDecision,
   resetLlmBreaker,
+  isLlmBreakerOpen,
   extractJson,
   matchLegalAction,
   DEFAULT_ENDPOINT,

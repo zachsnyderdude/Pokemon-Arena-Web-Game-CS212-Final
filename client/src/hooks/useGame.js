@@ -14,11 +14,13 @@
  * The opponent's brain is either the LLM (through the /api/opponent proxy; see src/services/llmOpponent.js)
  * or the offline random bot. If the LLM fails for any reason the engine falls back to the offline bot for
  * that move, so the game never gets stuck. `llmEnabled` / `setLlmEnabled` switch between them.
+ * After 3 failures in a row the toggle flips to Offline Bot for this session (`llmTripped`); clicking
+ * "LLM Opponent" tries the LLM again. Reloading or starting a new game also clears it.
  *
  * While the opponent decides, `isOpponentThinking` is true and the UI locks your controls.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Game, getOpponentAction, getOpponentDecision, resetLlmBreaker } from '../engine'
+import { Game, getOpponentAction, getOpponentDecision, resetLlmBreaker, isLlmBreakerOpen } from '../engine'
 
 const YOU = 0
 const OPPONENT = 1
@@ -35,6 +37,7 @@ export function useGame(cardData) {
   const [notice, setNotice] = useState(null)
   const [llmPref, setLlmPref] = useState(loadLlmSetting)            // what the player chose (remembered)
   const [llmStatus, setLlmStatus] = useState({ state: 'checking' })  // can the LLM be used at all? (is an API key configured?)
+  const [llmTripped, setLlmTripped] = useState(false)               // switched off after 3 failures in a row (this session only)
   const noticeTimer = useRef(null)
 
   const bump = useCallback(() => setVersion(v => v + 1), [])
@@ -61,14 +64,16 @@ export function useGame(cardData) {
     return () => { stale = true }
   }, [])
 
-  // The LLM is used only when it is available AND the player has it switched on
-  const llmEnabled = llmStatus.state === 'ready' && llmPref
+  // The LLM is used only when it is available, the player has it switched on, and it has not just failed 3 times
+  const llmEnabled = llmStatus.state === 'ready' && llmPref && !llmTripped
   const llmNote = llmStatus.state === 'unavailable' ? `LLM unavailable – ${llmStatus.reason}`
-    : llmStatus.state === 'checking' ? 'Checking LLM…' : null
+    : llmStatus.state === 'checking' ? 'Checking LLM…'
+    : llmTripped && llmPref ? 'LLM switched off after 3 failed attempts – click LLM Opponent to retry' : null
 
   /** Switch the opponent between the LLM and the offline bot (remembered for next time). */
   const setLlmEnabled = useCallback((on) => {
     if (llmStatus.state !== 'ready') return          // nothing to switch while the LLM is unavailable
+    setLlmTripped(false)                             // a click on either option clears the automatic switch-off
     setLlmPref(on)
     try { localStorage.setItem(LLM_KEY, on ? 'on' : 'off') } catch { /* private window: just not remembered */ }
     if (on && game) resetLlmBreaker(game)
@@ -83,6 +88,7 @@ export function useGame(cardData) {
     game.dispatch({ actionType: 'SETUP_DONE' }, OPPONENT)
     setGame(game)
     setNotice(null)
+    setLlmTripped(false)
     bump()
   }, [cardData, bump])
 
@@ -132,7 +138,11 @@ export function useGame(cardData) {
         const decision = await getOpponentDecision(game, { actor: OPPONENT, llm: llmEnabled ? {} : null })
         action = decision.action
         if (!cancelled) {
-          if (decision.source === 'fallback') {
+          if (decision.source === 'fallback' && isLlmBreakerOpen(game)) {
+            // 3rd failure in a row: flip the toggle to Offline Bot instead of failing on every move
+            setLlmTripped(true)
+            showNotice(`LLM opponent failed 3 times in a row (${decision.warning}) Switched to the Offline Bot – click LLM Opponent to try again.`)
+          } else if (decision.source === 'fallback') {
             showNotice(`LLM opponent unavailable (${decision.warning}) The offline bot played this move.`)
           } else if (decision.reasoning) {
             game.state.log(`💭 ${decision.reasoning}`)

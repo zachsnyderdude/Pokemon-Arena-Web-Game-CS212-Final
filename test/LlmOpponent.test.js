@@ -10,9 +10,9 @@ const { snapshotForLlm } = require('../src/LlmSnapshot');
 const { SYSTEM_PROMPT } = require('../src/LlmPrompt');
 const { getOpponentDecision } = require('../src/Opponent');
 const {
-  getLlmDecision, extractJson, matchLegalAction, resetLlmBreaker
+  getLlmDecision, extractJson, matchLegalAction, resetLlmBreaker, isLlmBreakerOpen
 } = require('../src/services/llmOpponent');
-const { handleOpponentRequest, getStatus, GENERATION, FALLBACK_MODEL, DEFAULT_MODEL } = require('../src/services/openrouterProxy');
+const { handleOpponentRequest, getStatus, GENERATION, FALLBACK_MODEL, BACKUP_MODEL, DEFAULT_MODEL } = require('../src/services/openrouterProxy');
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -181,11 +181,17 @@ describe('getLlmDecision', () => {
   test('is switched off for the game after 3 failures in a row, until reset', async () => {
     const game = opponentMainPhase();
     const bad = answering('nonsense');
-    for (let i = 0; i < 3; i++) await expect(getLlmDecision(game, { actor: 1, fetchImpl: bad })).rejects.toThrow();
+    expect(isLlmBreakerOpen(game)).toBe(false);
+    for (let i = 0; i < 3; i++) {
+      expect(isLlmBreakerOpen(game)).toBe(false);   // still on before each of the 3 failures
+      await expect(getLlmDecision(game, { actor: 1, fetchImpl: bad })).rejects.toThrow();
+    }
     expect(bad).toHaveBeenCalledTimes(3);
+    expect(isLlmBreakerOpen(game)).toBe(true);      // the UI flips the toggle to Offline Bot on this
     await expect(getLlmDecision(game, { actor: 1, fetchImpl: bad })).rejects.toThrow(/switched off/);
     expect(bad).toHaveBeenCalledTimes(3);   // no more requests
     resetLlmBreaker(game);
+    expect(isLlmBreakerOpen(game)).toBe(false);
     const good = answering('{"actionType":"END_MAIN"}');
     await expect(getLlmDecision(game, { actor: 1, fetchImpl: good })).resolves.toBeDefined();
   });
@@ -255,7 +261,10 @@ describe('getOpponentDecision (LLM first, offline bot as the safety net)', () =>
 
 describe('/api/opponent proxy (server side)', () => {
   const messages = [{ role: 'system', content: 's' }, { role: 'user', content: 'u' }];
-  const ok = (content = '{"actionType":"END_MAIN"}', model = 'google/gemma-4-31b-it:free') =>
+  // the proxy logs upstream problems for the host's log viewer; keep the test output clean
+  beforeEach(() => { jest.spyOn(console, 'error').mockImplementation(() => {}); });
+  afterEach(() => { jest.restoreAllMocks(); });
+  const ok = (content = '{"actionType":"END_MAIN"}', model = 'nvidia/nemotron-3.5-lightning:free') =>
     jest.fn(async () => ({ ok: true, status: 200, json: async () => ({ model, choices: [{ message: { content } }] }) }));
 
   test('GET status says whether a key is configured, without revealing it', () => {
@@ -281,19 +290,20 @@ describe('/api/opponent proxy (server side)', () => {
     expect((await handleOpponentRequest({ messages: [{ role: 'user', content: 'a' }, { role: 'user', content: 'b' }] }, env, ok())).status).toBe(400);
   });
 
-  test('calls OpenRouter with the configured model, the openrouter/free fallback and the fixed generation settings', async () => {
+  test('calls OpenRouter with the configured model, the backup + openrouter/free fallbacks and the fixed generation settings', async () => {
     const fetchImpl = ok();
-    const r = await handleOpponentRequest({ messages, temperature: 2, max_tokens: 9999, model: 'evil/model' }, { OPENROUTER_API_KEY: 'secret' }, fetchImpl);
-    expect(r).toEqual({ status: 200, body: { content: '{"actionType":"END_MAIN"}', model: 'google/gemma-4-31b-it:free' } });
+    const r = await handleOpponentRequest({ messages, temperature: 2, max_tokens: 9999, model: 'evil/model', reasoning: { enabled: true } }, { OPENROUTER_API_KEY: 'secret' }, fetchImpl);
+    expect(r).toEqual({ status: 200, body: { content: '{"actionType":"END_MAIN"}', model: 'nvidia/nemotron-3.5-lightning:free' } });
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
     expect(init.headers.Authorization).toBe('Bearer secret');
     const sent = JSON.parse(init.body);
     expect(sent.model).toBe(DEFAULT_MODEL);
-    expect(sent.models).toEqual([DEFAULT_MODEL, FALLBACK_MODEL]);
+    expect(sent.models).toEqual([DEFAULT_MODEL, BACKUP_MODEL, FALLBACK_MODEL]);
     expect(sent.temperature).toBe(0.35);
-    expect(sent.max_tokens).toBe(300);
-    expect(GENERATION).toEqual({ temperature: 0.35, max_tokens: 300 });
+    expect(sent.max_tokens).toBe(800);
+    expect(sent.reasoning).toEqual({ enabled: false });   // "thinking" made free models time out
+    expect(GENERATION).toEqual({ temperature: 0.35, max_tokens: 800, reasoning: { enabled: false } });
     expect(sent).not.toHaveProperty('top_p');
     expect(sent).not.toHaveProperty('top_k');
     expect(sent).not.toHaveProperty('frequency_penalty');
@@ -305,10 +315,29 @@ describe('/api/opponent proxy (server side)', () => {
     await handleOpponentRequest({ messages }, { OPENROUTER_API_KEY: 'k', OPENROUTER_MODEL: 'openai/gpt-4o-mini' }, fetchImpl);
     const sent = JSON.parse(fetchImpl.mock.calls[0][1].body);
     expect(sent.model).toBe('openai/gpt-4o-mini');
-    expect(sent.models).toEqual(['openai/gpt-4o-mini', FALLBACK_MODEL]);
+    expect(sent.models).toEqual(['openai/gpt-4o-mini', BACKUP_MODEL, FALLBACK_MODEL]);
     const same = ok();
-    await handleOpponentRequest({ messages }, { OPENROUTER_API_KEY: 'k', OPENROUTER_MODEL: FALLBACK_MODEL }, same);
-    expect(JSON.parse(same.mock.calls[0][1].body).models).toEqual([FALLBACK_MODEL]);
+    await handleOpponentRequest({ messages }, { OPENROUTER_API_KEY: 'k', OPENROUTER_MODEL: BACKUP_MODEL }, same);
+    expect(JSON.parse(same.mock.calls[0][1].body).models).toEqual([BACKUP_MODEL, FALLBACK_MODEL]);   // no duplicates
+  });
+
+  test("passes OpenRouter's own error text back to the game and logs it", async () => {
+    const env = { OPENROUTER_API_KEY: 'k' };
+    const r = await handleOpponentRequest({ messages }, env, jest.fn(async () => ({
+      ok: false, status: 503,
+      json: async () => ({ error: { code: 503, message: 'Provider returned error', metadata: { raw: 'No endpoints available' } } })
+    })));
+    expect(r).toEqual({ status: 502, body: { error: 'OpenRouter answered 503: Provider returned error: No endpoints available' } });
+    expect(console.error).toHaveBeenCalledWith('[opponent proxy] OpenRouter answered', 503, 'Provider returned error: No endpoints available');
+  });
+
+  test('says so when the model ran out of tokens before answering', async () => {
+    const r = await handleOpponentRequest({ messages }, { OPENROUTER_API_KEY: 'k' }, jest.fn(async () => ({
+      ok: true, status: 200,
+      json: async () => ({ model: 'some/model', choices: [{ finish_reason: 'length', message: { content: '' } }] })
+    })));
+    expect(r.status).toBe(502);
+    expect(r.body.error).toMatch(/used all its tokens/);
   });
 
   test('maps upstream problems to short errors (and never leaks the key)', async () => {

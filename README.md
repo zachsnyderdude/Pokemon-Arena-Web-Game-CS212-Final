@@ -8,7 +8,7 @@ This project acts as a full-stack web application with an autonomous AI opponent
 ## Architecture
 *   **Backend (Node.js/JavaScript):** An object-oriented state engine that strictly enforces the game's rules, turn phases, resource management (EP/AP), and combat mathematics.
 *   **Frontend (React & Tailwind CSS):** A responsive UI displaying the player's mat, hand, stats, active cards, and resources. 
-*   **AI Opponent:** An LLM agent (OpenRouter, default `google/gemma-4-31b-it:free`) receives the current game state plus the engine's list of legal moves as JSON and returns one of them as a JSON action. The engine re-validates every answer; on any failure an offline random bot plays instead. The API key stays on the server (`/api/opponent`); see `.env.example` and `CLAUDE.md`.
+*   **AI Opponent:** An LLM agent (OpenRouter, default `nvidia/nemotron-3.5-lightning:free`) receives the current game state plus the engine's list of legal moves as JSON and returns one of them as a JSON action. The engine re-validates every answer; on any failure an offline random bot plays instead. The API key stays on the server (`/api/opponent`); see `.env.example` and `CLAUDE.md`.
 *   **Dynamic Narrative:** The LLM agent will also provide real-time, in-character commentary based on the combat logs and status effects.
 
 ## Development Workflow (Agentic Implementation)

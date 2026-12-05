@@ -10,7 +10,7 @@ const Game = require('./Game');
 const { planItem } = require('./ItemEffects');
 const { describeCard } = require('./CardInfo');
 const { getOpponentAction, getOpponentDecision, chooseRandomAction } = require('./Opponent');
-const { resetLlmBreaker } = require('./services/llmOpponent');
+const { resetLlmBreaker, isLlmBreakerOpen } = require('./services/llmOpponent');
 const { snapshotForLlm } = require('./LlmSnapshot');
 
 module.exports = {
@@ -29,6 +29,7 @@ module.exports = {
   getOpponentAction,
   getOpponentDecision,
   resetLlmBreaker,
+  isLlmBreakerOpen,
   snapshotForLlm,
   chooseRandomAction
 };
