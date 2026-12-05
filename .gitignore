@@ -24,6 +24,8 @@ build/
 # The game loads these optimized images at runtime (and on Vercel), so they MUST be committed.
 # public/assets/raw (the big source files) stays ignored.
 !public/assets/optimized/**/*.webp
+# The browser-tab icon (client/index.html links to /pokeball-pokemon.svg)
+!public/pokeball-pokemon.svg
 
 # Old code snapshots and logs
 codebase_snapshot.txt
