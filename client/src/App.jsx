@@ -23,11 +23,14 @@ import { STATUS_DETAILS } from './data/rulesText'
 import { BonusLine } from './components/BonusLine'
 import {
   PhaseBar, CardContextMenu, ConfirmDialog, QuestionDialog, SyncDialog, BoardRow, MatArea, PokemonSelector, OpponentModeToggle,
+  InfoPopup, RulesLink,
 } from './components/GameChrome'
 import { useDeckPreloader } from './hooks/useDeckPreloader'
 import { useCardRegistry }  from './hooks/useCardRegistry'
 import { useGame } from './hooks/useGame'
+import { useBattleMusic } from './hooks/useBattleMusic'
 import { Phases } from './engine'
+import { isTouchInput } from './touch'
 
 /* Developer HP buttons (dev server only): try Blaze and game over without playing a whole match */
 const SHOW_DEBUG_HP = import.meta.env.DEV
@@ -66,6 +69,7 @@ export default function App() {
   const { registry, getCard } = useCardRegistry()
   const g = useGame(registry)
   const { game } = g
+  const music = useBattleMusic(!!game)   // battle music starts once the Pokémon are chosen (Start Battle!)
 
   const [playerPokemon,   setPlayerPokemon]   = useState('charizard')
   const [opponentPokemon, setOpponentPokemon] = useState('gengar')
@@ -83,8 +87,9 @@ export default function App() {
   /* ── Pokémon pick screen ── */
   if (!game) {
     return (
-      <div className="relative flex flex-col h-screen overflow-hidden select-none" style={BACKGROUND}>
+      <div className="relative flex flex-col app-screen overflow-hidden select-none" style={BACKGROUND}>
         <div className="absolute inset-0 bg-black/10 pointer-events-none" />
+        <RulesLink className="absolute top-3 right-3 z-[60]" />
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-black/60 backdrop-blur-sm px-4 overflow-y-auto">
           <h1 className="text-4xl font-black text-white drop-shadow-lg tracking-wide">
             ⚡ Pokémon <span className="text-yellow-400">Arena!</span>
@@ -366,7 +371,12 @@ export default function App() {
   }
 
   /* ── Hover / overlay ── */
-  const handleHover = (card, rect, side) => setHover(card ? { card, rect, side } : null)
+  // A finger tap also fires mouse-enter; on touch screens the tap opens the enlarged card instead, so
+  // skip the hover preview there (it would otherwise stay stuck on screen with no mouse to leave it)
+  const handleHover = (card, rect, side) => {
+    if (card && isTouchInput()) return
+    setHover(card ? { card, rect, side } : null)
+  }
   const openOverlay = (card, side) => { setHover(null); setOverlay({ card, side }) }
 
   // A card that was just moved fires no mouse-leave, so only keep a preview while its card is still shown
@@ -496,7 +506,7 @@ export default function App() {
   const rowGrow = (index) => (decision === null ? 1 : decision === index ? 1.2 : 0.9)
 
   return (
-    <div className="relative flex flex-col h-screen overflow-hidden select-none" style={BACKGROUND}>
+    <div className="relative flex flex-col app-screen overflow-hidden select-none" style={BACKGROUND}>
       {/* Light tint only — keeps the background image clearly visible */}
       <div className="absolute inset-0 bg-black/10 pointer-events-none" />
 
@@ -514,6 +524,9 @@ export default function App() {
       )}
 
       <CardGridOverlay grid={grid} />
+
+      {/* Refused moves and "what can I do now?" phase tips — stays until ✕ or a click outside */}
+      <InfoPopup popup={g.popup} onClose={g.closePopup} onDisableTips={() => g.setPhaseTips(false)} />
 
       <QuestionDialog question={question} />
 
@@ -556,7 +569,8 @@ export default function App() {
       <div className="relative z-10 flex flex-col h-full">
         {/* Opponent row — mirrored: their hand sits on THEIR right (screen left) */}
         <BoardRow side="opponent" mirrored grow={rowGrow(1)}>
-          <div className="shrink-0 w-36 lg:w-44 flex items-start justify-end p-1">
+          <div className="shrink-0 w-36 lg:w-44 flex flex-col items-end gap-1.5 p-1">
+            <RulesLink />
             <span className="text-white/60 text-[10px] font-bold uppercase tracking-widest">Opponent</span>
           </div>
 
@@ -602,6 +616,8 @@ export default function App() {
             log={game.eventLog.filter(l => showReasoning || !l.startsWith('💭')).slice(-6)}
             opponentMode={{ llm: g.llmEnabled, onChange: g.setLlmEnabled, available: g.llmAvailable, note: g.llmNote }}
             reasoning={{ show: showReasoning, onChange: setShowReasoning }}
+            tips={{ show: g.phaseTips, onChange: g.setPhaseTips }}
+            music={music}
             debug={debug}
           />
 

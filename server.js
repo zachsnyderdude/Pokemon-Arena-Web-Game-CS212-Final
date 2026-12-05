@@ -34,6 +34,9 @@ const TYPES = {
   '.mp3': 'audio/mpeg',
   '.ogg': 'audio/ogg',
   '.wav': 'audio/wav',
+  '.m4a': 'audio/mp4',
+  '.opus': 'audio/ogg',
+  '.webm': 'audio/webm',
   '.txt': 'text/plain; charset=utf-8'
 };
 

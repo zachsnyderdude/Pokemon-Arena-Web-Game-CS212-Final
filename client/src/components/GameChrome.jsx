@@ -32,7 +32,7 @@ const PHASE_COLOUR = {
  */
 export function PhaseBar({
   phase, title, hint, notice, thinking, thinkingText = 'Opponent is taking their turn…', buttons = [], incoming,
-  log = [], debug, opponentMode = null, reasoning = null,
+  log = [], debug, opponentMode = null, reasoning = null, tips = null, music = null,
 }) {
   return (
     <div className={`
@@ -94,6 +94,13 @@ export function PhaseBar({
               Show AI reasoning
             </label>
           )}
+          {tips && (
+            <label className="flex items-center gap-1.5 text-[9px] text-white/55 cursor-pointer select-none" data-phase-tips-toggle>
+              <input type="checkbox" checked={tips.show} onChange={(e) => tips.onChange(e.target.checked)} />
+              Show phase tips
+            </label>
+          )}
+          {music && <MusicControls music={music} />}
         </div>
       )}
 
@@ -131,6 +138,114 @@ export function PhaseBar({
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+/* Battle music on/off + volume, in the phase bar. `music` comes from hooks/useBattleMusic.js. */
+function MusicControls({ music }) {
+  if (!music.available) {
+    return <div className="text-[9px] text-white/35 leading-snug">🎵 No music files in public/assets/music</div>
+  }
+  return (
+    <div className="flex flex-col gap-0.5" data-music-controls>
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => music.setEnabled(!music.enabled)}
+          aria-pressed={music.enabled}
+          title={music.enabled ? 'Mute music' : 'Play music'}
+          className={`px-1.5 py-0.5 rounded text-[9px] font-black transition-colors ${
+            music.enabled ? 'bg-yellow-400 text-black hover:bg-yellow-300' : 'bg-white/10 text-white/60 hover:bg-white/20'}`}
+        >
+          {music.enabled ? '🎵 Music on' : '🔇 Music off'}
+        </button>
+        <input
+          type="range" min="0" max="1" step="0.05"
+          value={music.volume}
+          onChange={(e) => music.setVolume(e.target.value)}
+          disabled={!music.enabled}
+          aria-label="Music volume"
+          className="w-full min-w-0 accent-yellow-400 disabled:opacity-40"
+        />
+      </div>
+      {music.enabled && music.title && (
+        <div className="text-[9px] text-white/40 italic truncate" title={music.title}>♪ {music.title}</div>
+      )}
+    </div>
+  )
+}
+
+/* "Pokemon Arena! Rules" link (top right), opens the rules site in a new tab. */
+export const RULES_URL = 'https://pokemon-arena-rules.onrender.com/home/overview'
+export function RulesLink({ className = '' }) {
+  return (
+    <a
+      href={RULES_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-rules-link
+      className={`inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-black/55 border border-yellow-400/60
+        text-yellow-300 text-[11px] font-black tracking-wide shadow-lg backdrop-blur-sm
+        hover:bg-yellow-400 hover:text-black transition-colors ${className}`}
+    >
+      📖 Pokemon Arena! Rules
+    </a>
+  )
+}
+
+/* Centered pop-up that stays until closed: why a move was refused (kind 'error'), or what you can do in
+ * the phase that just started (kind 'phase'). Closes with the ✕ button, a click outside it, or Escape.
+ * Phase tips have a "Don't show phase tips" switch; they can be turned back on in the phase bar. */
+export function InfoPopup({ popup, onClose, onDisableTips }) {
+  useEffect(() => {
+    if (!popup) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [popup, onClose])
+
+  if (!popup) return null
+  const isError = popup.kind === 'error'
+  return (
+    <div className="fixed inset-0 z-[9650] flex items-center justify-center bg-black/50 p-4" onClick={onClose} data-info-popup={popup.kind}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={popup.title}
+        className={`relative w-full max-w-md rounded-2xl bg-neutral-900 shadow-2xl p-5 pr-10 border ${
+          isError ? 'border-red-400/70' : 'border-yellow-400/60'}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          autoFocus
+          className="absolute top-2 right-2 w-7 h-7 rounded-lg bg-white/10 text-white/80 font-black hover:bg-white/25 leading-none"
+        >
+          ✕
+        </button>
+        <div className={`text-lg font-black mb-2 ${isError ? 'text-red-300' : 'text-yellow-300'}`}>
+          {isError ? '⚠️ ' : '📋 '}{popup.title}
+        </div>
+        {isError ? (
+          <div className="text-sm text-white/85 leading-snug">{popup.lines.join(' ')}</div>
+        ) : (
+          <ul className="flex flex-col gap-1.5 text-sm text-white/85 leading-snug list-disc pl-4">
+            {popup.lines.map((line, i) => <li key={i}>{line}</li>)}
+          </ul>
+        )}
+        {!isError && onDisableTips && (
+          <button
+            type="button"
+            onClick={onDisableTips}
+            className="mt-4 text-[11px] text-white/50 underline hover:text-white/80"
+          >
+            Don’t show phase tips (turn them back on in the left panel)
+          </button>
+        )}
+      </div>
     </div>
   )
 }

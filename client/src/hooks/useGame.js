@@ -18,13 +18,23 @@
  * "LLM Opponent" tries the LLM again. Reloading or starting a new game also clears it.
  *
  * While the opponent decides, `isOpponentThinking` is true and the UI locks your controls.
+ *
+ * Pop-ups (`popup` / `closePopup`): a refused move (showNotice) also opens a pop-up in the middle of
+ * the screen, and each of YOUR phases opens a "what can I do now?" tip (data/phaseTips.js), unless the
+ * player switched tips off (`phaseTips` / `setPhaseTips`, remembered).
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Game, getOpponentAction, getOpponentDecision, resetLlmBreaker, isLlmBreakerOpen } from '../engine'
+import { phaseTip } from '../data/phaseTips'
 
 const YOU = 0
 const OPPONENT = 1
 const LLM_KEY = 'arena.llmOpponent'
+const TIPS_KEY = 'arena.phaseTips'
+
+function loadTipsSetting() {
+  try { return localStorage.getItem(TIPS_KEY) !== 'off' } catch { return true }   // on unless turned off
+}
 
 function loadLlmSetting() {
   try { return localStorage.getItem(LLM_KEY) !== 'off' } catch { return true }   // on unless the player turned it off
@@ -38,14 +48,40 @@ export function useGame(cardData) {
   const [llmPref, setLlmPref] = useState(loadLlmSetting)            // what the player chose (remembered)
   const [llmStatus, setLlmStatus] = useState({ state: 'checking' })  // can the LLM be used at all? (is an API key configured?)
   const [llmTripped, setLlmTripped] = useState(false)               // switched off after 3 failures in a row (this session only)
+  const [errorPopup, setErrorPopup] = useState(null)                 // { kind: 'error', title, lines }
+  const [phaseTips, setPhaseTipsState] = useState(loadTipsSetting)   // show a tip when each of your phases starts
+  const [dismissedTip, setDismissedTip] = useState(null)             // the phase whose tip was already closed
   const noticeTimer = useRef(null)
 
   const bump = useCallback(() => setVersion(v => v + 1), [])
 
-  const showNotice = useCallback((message) => {
+  /**
+   * Explain why something was refused: in the side panel for 4 s and, unless `popup: false`, also in a
+   * pop-up in the middle of the screen that stays until it is closed.
+   */
+  const showNotice = useCallback((message, { popup: asPopup = true } = {}) => {
     setNotice(message)
     clearTimeout(noticeTimer.current)
     noticeTimer.current = setTimeout(() => setNotice(null), 4000)
+    if (asPopup) setErrorPopup({ kind: 'error', title: 'You can’t do that', lines: [message] })
+  }, [])
+
+  // When one of YOUR phases starts (or setup), its tip shows until closed — once per phase per turn.
+  // Worked out from the engine on every render, so it follows the game without extra effects.
+  const tipKey = game && (game.phase === 'SETUP' || game.decisionMaker() === YOU)
+    ? `${game.state.turnNumber}-${game.phase}` : null
+  const tip = phaseTips && tipKey && tipKey !== dismissedTip ? phaseTip(game.phase) : null
+  const popup = errorPopup ?? (tip ? { kind: 'phase', ...tip } : null)
+
+  /** ✕ / click outside / Escape: close the refused-move pop-up first, then the phase tip. */
+  const closePopup = useCallback(() => {
+    if (errorPopup) setErrorPopup(null)
+    else if (tipKey) setDismissedTip(tipKey)
+  }, [errorPopup, tipKey])
+
+  const setPhaseTips = useCallback((on) => {
+    setPhaseTipsState(on)
+    try { localStorage.setItem(TIPS_KEY, on ? 'on' : 'off') } catch { /* not remembered */ }
   }, [])
 
   // Ask the server once whether an API key is configured. If not (or if there is no /api/opponent at all),
@@ -88,11 +124,14 @@ export function useGame(cardData) {
     game.dispatch({ actionType: 'SETUP_DONE' }, OPPONENT)
     setGame(game)
     setNotice(null)
+    setErrorPopup(null)
+    setDismissedTip(null)
     setLlmTripped(false)
     bump()
   }, [cardData, bump])
 
   const endGame = useCallback(() => {
+    setErrorPopup(null)
     setGame(null)
     bump()
   }, [bump])
@@ -141,9 +180,9 @@ export function useGame(cardData) {
           if (decision.source === 'fallback' && isLlmBreakerOpen(game)) {
             // 3rd failure in a row: flip the toggle to Offline Bot instead of failing on every move
             setLlmTripped(true)
-            showNotice(`LLM opponent failed 3 times in a row (${decision.warning}) Switched to the Offline Bot – click LLM Opponent to try again.`)
+            showNotice(`LLM opponent failed 3 times in a row (${decision.warning}) Switched to the Offline Bot – click LLM Opponent to try again.`, { popup: false })
           } else if (decision.source === 'fallback') {
-            showNotice(`LLM opponent unavailable (${decision.warning}) The offline bot played this move.`)
+            showNotice(`LLM opponent unavailable (${decision.warning}) The offline bot played this move.`, { popup: false })
           } else if (decision.reasoning) {
             game.state.log(`💭 ${decision.reasoning}`)
           }
@@ -178,6 +217,10 @@ export function useGame(cardData) {
     version,
     notice,
     showNotice,
+    popup,
+    closePopup,
+    phaseTips,
+    setPhaseTips,
     startGame,
     endGame,
     dispatch,

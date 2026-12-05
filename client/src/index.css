@@ -13,6 +13,37 @@
   --card-h:   105px;
 }
 
+/* ── Full-screen app area ─────────────────────────── */
+/* 100dvh = the visible height on phones (excludes the address bar); 100vh is the fallback */
+.app-screen {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ── Touch screens (see src/touch.js) ─────────────── */
+html {
+  touch-action: manipulation;          /* no double-tap zoom delay; pinch zoom still works */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;      /* phones must not enlarge text on their own: keep the PC look */
+  text-size-adjust: 100%;
+}
+body {
+  -webkit-touch-callout: none;         /* no "save image / copy" pop-up on a long press (that is our right click) */
+  overscroll-behavior: none;           /* no pull-to-refresh / bounce while dragging cards */
+}
+
+/* Held upright, a phone is too narrow for the board: ask to turn it sideways (see index.html) */
+.rotate-notice { display: none; }
+html.touch-portrait .rotate-notice {
+  display: flex;
+  position: fixed; inset: 0; z-index: 2147483000;
+  flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 24px; text-align: center;
+  background: #0b0b14; color: #fff; font-family: inherit;
+}
+.rotate-notice .rotate-icon { font-size: 64px; animation: rotate-hint 2s ease-in-out infinite; }
+@keyframes rotate-hint { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+
 /* ── Smooth image rendering ───────────────────────── */
 img {
   image-rendering: auto;
@@ -33,10 +64,12 @@ img {
 .game-card {
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
-.game-card:hover {
-  transform: translateY(-6px) scale(1.04);
-  box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 0 2px var(--gold);
-  z-index: 50;
+@media (hover: hover) {   /* touch screens: no "stuck" lift after tapping a card */
+  .game-card:hover {
+    transform: translateY(-6px) scale(1.04);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6), 0 0 0 2px var(--gold);
+    z-index: 50;
+  }
 }
 .game-card.selected {
   box-shadow: 0 0 0 3px var(--teal), 0 8px 24px rgba(0,0,0,0.5);
@@ -51,8 +84,10 @@ img {
 .token-badge {
   transition: transform 0.15s;
 }
-.token-badge:hover {
-  transform: scale(1.15);
+@media (hover: hover) {
+  .token-badge:hover {
+    transform: scale(1.15);
+  }
 }
 
 /* ── Scrollbar styling ────────────────────────────── */

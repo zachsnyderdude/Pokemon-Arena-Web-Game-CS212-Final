@@ -100,6 +100,41 @@ function dropRawAssets() {
   }
 }
 
+/**
+ * Battle music playlist: every audio file in ../public/assets/music becomes `virtual:music-playlist`
+ * (an array of URLs like '/assets/music/battle-1.mp3'), so adding a song = dropping a file in that
+ * folder. Only the file NAMES are read here; the audio itself is served from public/ as usual.
+ * The dev server reloads the playlist when a file is added or removed.
+ */
+const MUSIC_DIR = path.resolve(import.meta.dirname, '..', 'public', 'assets', 'music')
+const MUSIC_EXT = /\.(mp3|ogg|m4a|wav|webm|opus)$/i
+function musicPlaylist() {
+  const VIRTUAL = 'virtual:music-playlist'
+  const RESOLVED = '\0' + VIRTUAL
+  const list = () => {
+    try {
+      return fs.readdirSync(MUSIC_DIR).filter(f => MUSIC_EXT.test(f)).sort()
+        .map(f => `/assets/music/${encodeURIComponent(f)}`)
+    } catch { return [] }   // no music folder yet: the game simply plays without music
+  }
+  return {
+    name: 'music-playlist',
+    resolveId(id) { return id === VIRTUAL ? RESOLVED : null },
+    load(id) { return id === RESOLVED ? `export default ${JSON.stringify(list())}` : null },
+    configureServer(server) {
+      server.watcher.add(MUSIC_DIR)
+      const refresh = (file) => {
+        if (!path.resolve(file).startsWith(MUSIC_DIR)) return
+        const mod = server.moduleGraph.getModuleById(RESOLVED)
+        if (mod) server.moduleGraph.invalidateModule(mod)
+        server.ws.send({ type: 'full-reload' })
+      }
+      server.watcher.on('add', refresh)
+      server.watcher.on('unlink', refresh)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // '' = load every variable (including OPENROUTER_*, which have no VITE_ prefix) from ../.env, server side only
@@ -111,6 +146,7 @@ export default defineConfig(({ mode }) => {
     gameEngine(),
     opponentProxy(env),
     dropRawAssets(),
+    musicPlaylist(),
   ],
   resolve: {
     alias: {
