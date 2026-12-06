@@ -16,12 +16,42 @@
  * side      {string}            'top'|'bottom'|'left'|'right' (default 'top')
  * maxW      {number}            max width in px (default 220)
  */
-import { useState, useRef } from 'react'
+import { useState, useRef, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
+
+const MARGIN = 8     // the tooltip never gets closer than this to a screen edge
+const OFFSET = 14    // gap between the mouse and the tooltip
 
 export default function Tooltip({ content, children, side = 'top', maxW = 220 }) {
   const [pos, setPos] = useState(null)
   const ref = useRef(null)
+  const tipRef = useRef(null)
+
+  // After it is drawn, measure the tooltip and put it where it is fully on screen: on the asked side of the
+  // mouse if it fits, on the opposite side if not, and finally pushed back inside the window.
+  useLayoutEffect(() => {
+    const el = tipRef.current
+    if (!pos || !el) return
+    const w = el.offsetWidth, h = el.offsetHeight
+    const vw = window.innerWidth, vh = window.innerHeight
+    let x, y
+    const place = (s) => {
+      if (s === 'top')    { x = pos.x - w / 2; y = pos.y - OFFSET - h }
+      if (s === 'bottom') { x = pos.x - w / 2; y = pos.y + OFFSET }
+      if (s === 'left')   { x = pos.x - OFFSET - w; y = pos.y - h / 2 }
+      if (s === 'right')  { x = pos.x + OFFSET;     y = pos.y - h / 2 }
+    }
+    place(side)
+    if (side === 'top'    && y < MARGIN)           place('bottom')
+    if (side === 'bottom' && y + h > vh - MARGIN)  place('top')
+    if (side === 'left'   && x < MARGIN)           place('right')
+    if (side === 'right'  && x + w > vw - MARGIN)  place('left')
+    x = Math.max(MARGIN, Math.min(x, vw - w - MARGIN))
+    y = Math.max(MARGIN, Math.min(y, vh - h - MARGIN))
+    el.style.left = `${x}px`
+    el.style.top = `${y}px`
+    el.style.visibility = 'visible'
+  })
 
   if (!content) return children
 
@@ -30,37 +60,6 @@ export default function Tooltip({ content, children, side = 'top', maxW = 220 })
   }
   function handleMouseLeave() {
     setPos(null)
-  }
-
-  const OFFSET = 14
-
-  let tipStyle = {}
-  if (pos) {
-    if (side === 'top') {
-      tipStyle = {
-        left: pos.x,
-        top:  pos.y - OFFSET,
-        transform: 'translate(-50%, -100%)',
-      }
-    } else if (side === 'bottom') {
-      tipStyle = {
-        left: pos.x,
-        top:  pos.y + OFFSET,
-        transform: 'translate(-50%, 0)',
-      }
-    } else if (side === 'left') {
-      tipStyle = {
-        left: pos.x - OFFSET,
-        top:  pos.y,
-        transform: 'translate(-100%, -50%)',
-      }
-    } else {
-      tipStyle = {
-        left: pos.x + OFFSET,
-        top:  pos.y,
-        transform: 'translate(0, -50%)',
-      }
-    }
   }
 
   return (
@@ -76,6 +75,7 @@ export default function Tooltip({ content, children, side = 'top', maxW = 220 })
 
       {pos && createPortal(
         <div
+          ref={tipRef}
           className="
             fixed z-[9999] pointer-events-none
             px-2.5 py-2 rounded-lg
@@ -83,7 +83,7 @@ export default function Tooltip({ content, children, side = 'top', maxW = 220 })
             text-white text-xs leading-snug
             shadow-2xl backdrop-blur-sm
           "
-          style={{ ...tipStyle, maxWidth: maxW }}
+          style={{ left: 0, top: 0, visibility: 'hidden', maxWidth: Math.min(maxW, window.innerWidth - 2 * MARGIN) }}
         >
           {content}
         </div>,

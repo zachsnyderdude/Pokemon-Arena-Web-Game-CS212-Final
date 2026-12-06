@@ -6,7 +6,7 @@ services:
     name: pokemon-arena
     runtime: node
     plan: free
-    buildCommand: cd client && npm install --include=dev && npm run build
+    buildCommand: npm install && cd client && npm install --include=dev && npm run build
     startCommand: node server.js
     healthCheckPath: /healthz
     envVars:

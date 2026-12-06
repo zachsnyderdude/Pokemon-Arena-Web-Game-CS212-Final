@@ -24,6 +24,7 @@ build/
 # The game loads these optimized images at runtime (and on Vercel), so they MUST be committed.
 # public/assets/raw (the big source files) stays ignored.
 !public/assets/optimized/**/*.webp
+!public/assets/optimized/**/*.gif
 # Battle music (client/src/hooks/useBattleMusic.js plays every file in this folder)
 !public/assets/music/
 !public/assets/music/**

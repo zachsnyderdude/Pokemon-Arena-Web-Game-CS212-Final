@@ -12,6 +12,7 @@ const { describeCard } = require('./CardInfo');
 const { getOpponentAction, getOpponentDecision, chooseRandomAction } = require('./Opponent');
 const { resetLlmBreaker, isLlmBreakerOpen } = require('./services/llmOpponent');
 const { snapshotForLlm } = require('./LlmSnapshot');
+const { seededRng } = require('./SeededRng');
 
 module.exports = {
   ...Constants,
@@ -31,5 +32,6 @@ module.exports = {
   resetLlmBreaker,
   isLlmBreakerOpen,
   snapshotForLlm,
-  chooseRandomAction
+  chooseRandomAction,
+  seededRng
 };

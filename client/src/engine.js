@@ -17,6 +17,7 @@ export const {
   StatCalculator,
   Phases,
   Rules,
+  seededRng,
 } = engine
 
 export default engine

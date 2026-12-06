@@ -122,7 +122,7 @@ class Player {
   }
 
   /** Search the deck for a card (HM / TM): it goes to the hand and the deck is shuffled. */
-  searchDeck(cardId, randomFn = Math.random) {
+  searchDeck(cardId, randomFn = () => this.deck.random()) {
     const index = this.deck.cards.findIndex(c => c.id === cardId);
     if (index === -1) {
       throw new Error('That card is not in your deck');

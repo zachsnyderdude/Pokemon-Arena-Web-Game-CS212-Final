@@ -99,6 +99,15 @@ async function runOptimization() {
     const rawStats = fs.statSync(srcPath);
     totalRawBytes += rawStats.size;
 
+    // Animated GIFs (Pokémon sprites) are copied unchanged: converting them would drop the animation
+    if (parsed.ext.toLowerCase() === '.gif') {
+      const gifTarget = path.join(targetDir, parsed.base);
+      fs.copyFileSync(srcPath, gifTarget);
+      totalOptimizedBytes += fs.statSync(gifTarget).size;
+      processedCount++;
+      continue;
+    }
+
     // Convert with sharp
     // Quality 82 with effort 6 provides exceptional visual quality and massive compression
     await sharp(srcPath)

@@ -161,6 +161,11 @@ export default defineConfig(({ mode }) => {
     fs: {
       allow: ['..'],
     },
+    // Online play in dev: run `node server.js` (port 3000) next to `npm run dev`; these two paths go to it
+    proxy: {
+      '/ws': { target: 'ws://localhost:3000', ws: true },
+      '/api/online': 'http://localhost:3000',
+    },
   },
   }
 })

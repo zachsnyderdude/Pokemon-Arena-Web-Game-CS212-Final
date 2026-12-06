@@ -9,6 +9,19 @@ const { CardTypes, MoveSubTypes, Elements, Rules } = require('./Constants');
 class Deck {
   constructor(cards = []) {
     this.cards = [...cards];
+    // Each deck carries its own random-number state. Reshuffles (empty deck, tutor searches) draw from it,
+    // so two copies of the same game that get the same actions stay identical (online play relies on this).
+    // The state lives in the game state, so Undo and deep clones keep it consistent.
+    this.seed = Math.floor(Math.random() * 4294967296) >>> 0;
+  }
+
+  /** Next number in [0, 1) from this deck's own generator (mulberry32). */
+  random() {
+    this.seed = (this.seed + 0x6D2B79F5) >>> 0;
+    let t = this.seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
   get count() {
@@ -40,7 +53,7 @@ class Deck {
    * @param {Function} [randomFn]
    * @returns {Card|null}
    */
-  draw(discardPile = [], randomFn = Math.random) {
+  draw(discardPile = [], randomFn = () => this.random()) {
     if (this.cards.length === 0) {
       if (discardPile && discardPile.length > 0) {
         this.cards = Deck.shuffle(discardPile, randomFn);
@@ -121,7 +134,9 @@ class Deck {
     if (cards.length !== Rules.DECK_TOTAL_CARDS) {
       throw new Error(`Deck for ${pokemonId} has ${cards.length} cards, expected ${Rules.DECK_TOTAL_CARDS}`);
     }
-    return new Deck(Deck.shuffle(cards, randomFn));
+    const deck = new Deck(Deck.shuffle(cards, randomFn));
+    deck.seed = Math.floor(randomFn() * 4294967296) >>> 0;   // later reshuffles follow from the same seed
+    return deck;
   }
 
   /**

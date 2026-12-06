@@ -79,6 +79,9 @@ const ZONES = {
   deck:    [1053, 528, 219, 313],
   discard: [1288, 528, 219, 313],
   points:  [68, 528, 419, 280],   // "Energy Points & Ability Points" rectangle
+  // The two dials (bigger than the rectangle, stretched to the left, left one higher). Squares, mat pixels:
+  epDial:  [12, 530, 258, 258],
+  apDial:  [274, 578, 258, 258],
   passive: [22, 32, 218, 447],
   type:    [1040, 15, 245, 105],
   hp:      [545, 136, 446, 36],   // free strip between the title and the attack row
@@ -195,6 +198,9 @@ function HpStrip({ hp, startingHp, maxHp, colour, label }) {
   )
 }
 
+const PLUS_SIZE = 'clamp(1.6rem, 3.4cqw, 2.6rem)'   // the "+" buttons
+const FRAME_PAD = '0.4rem'                           // padding of the frames behind the buttons
+
 /* ─── "+" button in line with a stat tracker row (outside the mat) ──── */
 function StatPlusButton({ row, value, state, onClick }) {
   const ok = state.ok
@@ -214,16 +220,15 @@ function StatPlusButton({ row, value, state, onClick }) {
         type="button"
         aria-disabled={!ok}
         onClick={onClick}
-        className="font-black leading-none select-none"
+        className="select-none"
         style={{
           position: 'absolute',
           left: 'calc(100% + 0.8cqw)',
           top: `${(row.y / MAT_H) * 100}%`,
           transform: 'translateY(-50%)',
-          width: 'clamp(1.6rem, 3.4cqw, 2.6rem)',
-          height: 'clamp(1.6rem, 3.4cqw, 2.6rem)',
+          width: PLUS_SIZE,
+          height: PLUS_SIZE,
           borderRadius: '50%',
-          fontSize: 'clamp(1rem, 2.4cqw, 1.7rem)',
           color: ok ? '#1a1300' : 'rgba(255,255,255,0.35)',
           background: ok ? '#facc15' : 'rgba(0,0,0,0.55)',
           border: `2px solid ${ok ? '#fde68a' : 'rgba(255,255,255,0.2)'}`,
@@ -231,7 +236,10 @@ function StatPlusButton({ row, value, state, onClick }) {
           cursor: ok ? 'pointer' : 'not-allowed',
         }}
       >
-        +
+        {/* the plus is drawn (two bars), so it sits exactly in the middle of the circle */}
+        <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', width: '52%', height: '0.2rem', background: 'currentColor', borderRadius: '0.1rem', transform: 'translate(-50%, -50%)' }} />
+        <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: '50%', width: '0.2rem', height: '52%', background: 'currentColor', borderRadius: '0.1rem', transform: 'translate(-50%, -50%)' }} />
+        <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>+</span>
       </button>
     </Tooltip>
   )
@@ -241,15 +249,7 @@ function StatPlusButton({ row, value, state, onClick }) {
 function LevelUpBox({ level, statPoints, state, onClick, refine, onRefine }) {
   const ok = state.ok
   return (
-    <div
-      style={{
-        position: 'absolute',
-        left: 'calc(100% + 0.8cqw)',
-        top: `${(392 / MAT_H) * 100}%`,
-        width: CONTROLS_W,
-        display: 'flex', flexDirection: 'column', gap: '0.4rem',
-      }}
-    >
+    <>
       <Tooltip
         side="right"
         maxW={260}
@@ -341,13 +341,27 @@ function LevelUpBox({ level, statPoints, state, onClick, refine, onRefine }) {
           </button>
         </Tooltip>
       )}
-    </div>
+    </>
   )
+}
+
+/* ─── Frames that group the loose buttons / slots around the mat ──────────
+ * A bordered, see-through panel behind them, less transparent than the slots on top of it
+ * (so the slots and the mat behind stay visible). Same look for all three groups. */
+const FRAME_STYLE = {
+  position: 'absolute',
+  background: 'rgba(8,14,30,0.34)',
+  border: '0.3cqw solid rgba(250,204,21,0.75)',
+  borderRadius: '1.2cqw',
+  boxShadow: '0 0 1.2cqw rgba(250,204,21,0.25)',
+  pointerEvents: 'none',
 }
 
 /* ─── Sell Cards / Use Item slot: outside the mat, left edge, card-slot sized ─── */
 const SIDE_SLOT_W = (219 / 1536) * 100   // % of mat width — same as a printed card slot
 const SIDE_SLOT_H = (313 / 864) * 100    // % of mat height
+const SLOT_FRAME_X = 1.1                 // frame padding around the slots (% of mat width)
+const SLOT_FRAME_Y = 1.8                 // (% of mat height)
 function SideSlot({
   top, col = 0, side = 'left', title, hint, icon, tip, active, onDropCard,
   card = null, badge = null, canDrag = false, onCardClick, onCardHover, onCardDragStart, onCardDragEnd,
@@ -398,7 +412,7 @@ function SideSlot({
           </>
         ) : (
           <>
-            <div style={{ fontSize: '3cqw', lineHeight: 1 }}>{icon}</div>
+            {icon && <div style={{ fontSize: '3cqw', lineHeight: 1 }}>{icon}</div>}
             <div style={{ fontSize: '1.7cqw', fontWeight: 900, lineHeight: 1.1 }}>{title}</div>
             <div style={{ fontSize: '1.1cqw', opacity: 0.7, lineHeight: 1.15, padding: '0 6%' }}>{hint}</div>
           </>
@@ -429,10 +443,7 @@ function UndoBox({ label, onClick }) {
         onClick={onClick}
         className="font-black leading-tight text-left select-none"
         style={{
-          position: 'absolute',
-          left: 'calc(100% + 0.8cqw)',
-          bottom: 0,
-          width: CONTROLS_W,
+          width: '100%',
           padding: '0.45rem 0.6rem',
           borderRadius: '0.6rem',
           fontSize: 'clamp(0.7rem, 1.5cqw, 1rem)',
@@ -443,7 +454,7 @@ function UndoBox({ label, onClick }) {
           cursor: ok ? 'pointer' : 'not-allowed',
         }}
       >
-        ↩ Undo
+        Undo
         {ok && <div style={{ fontSize: '0.62em', fontWeight: 700, opacity: 0.8 }} className="truncate">{label}</div>}
       </button>
     </Tooltip>
@@ -845,23 +856,31 @@ export default function PlayerMat({
       <DiscardPile cards={discard} onCardClick={onCardClick} onDropCard={onDiscardDrop} dropActive={discardActive} onHover={onHover} onContext={onDiscardContext} />
 
       {/* ── EP / AP dials resting on the rectangular points zone ── */}
-      <div
-        style={{
-          ...box(ZONES.points),
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4%',
-        }}
-      >
+      <div style={box(ZONES.epDial)}>
         <ResourceDial pokemonId={pokemonId} type="ep" value={ep} />
+      </div>
+      <div style={box(ZONES.apDial)}>
         <ResourceDial pokemonId={pokemonId} type="ap" value={ap} />
       </div>
 
       {/* ── Use Item (top) and Sell Cards (bottom): outside the mat's left edge,
             card-slot sized and evenly spaced down the mat's height ── */}
       {sideSlots && sideSlots.heldOnly && (
+        <div
+          aria-hidden="true"
+          style={{
+            ...FRAME_STYLE,
+            left: `${-(SIDE_SLOT_W + 2.4 + SLOT_FRAME_X)}%`, width: `${SIDE_SLOT_W + 2 * SLOT_FRAME_X}%`,
+            top: `${(100 - SIDE_SLOT_H) / 2 - SLOT_FRAME_Y}%`, height: `${SIDE_SLOT_H + 2 * SLOT_FRAME_Y}%`,
+          }}
+        />
+      )}
+      {sideSlots && sideSlots.heldOnly && (
         <SideSlot
-          side="right"
+          side="left"
+          col={0}
           top={(100 - SIDE_SLOT_H) / 2}
-          icon="✋"
+          icon={null}
           title="Held Item"
           hint="Their held item shows here"
           card={heldItem?.card ?? null}
@@ -877,10 +896,19 @@ export default function PlayerMat({
       )}
       {sideSlots && !sideSlots.heldOnly && (
         <>
+          <div
+            aria-hidden="true"
+            style={{
+              ...FRAME_STYLE,
+              left: `${-(2 * SIDE_SLOT_W + 4.8 + SLOT_FRAME_X)}%`, width: `${2 * SIDE_SLOT_W + 2.4 + 2 * SLOT_FRAME_X}%`,
+              top: `${(100 - 2 * SIDE_SLOT_H) / 3 - SLOT_FRAME_Y}%`,
+              height: `${(100 - 2 * SIDE_SLOT_H) / 3 + 2 * SIDE_SLOT_H + SLOT_FRAME_Y * 2}%`,
+            }}
+          />
           <SideSlot
             col={1}
             top={(100 - SIDE_SLOT_H) / 2}
-            icon="✋"
+            icon={null}
             title="Held Item"
             hint="Held items you use sit here"
             active={sideSlots.heldActive}
@@ -901,7 +929,7 @@ export default function PlayerMat({
           />
           <SideSlot
             top={(100 - 2 * SIDE_SLOT_H) / 3}
-            icon="🎒"
+            icon={null}
             title="Use Item"
             hint="Drag an item here"
             active={sideSlots.useActive}
@@ -915,7 +943,7 @@ export default function PlayerMat({
           />
           <SideSlot
             top={(100 - 2 * SIDE_SLOT_H) / 3 * 2 + SIDE_SLOT_H}
-            icon="💰"
+            icon={null}
             title="Sell Cards"
             hint="Drag a hand card here"
             active={sideSlots.sellActive}
@@ -933,6 +961,17 @@ export default function PlayerMat({
       {/* ── Level Up / Stat Points / "+" buttons: just outside the mat's right edge ── */}
       {controls && (
         <>
+          {/* frame behind the "+" buttons: just wide enough for them */}
+          <div
+            aria-hidden="true"
+            style={{
+              ...FRAME_STYLE,
+              left: `calc(100% + 0.8cqw - ${FRAME_PAD})`,
+              width: `calc(${PLUS_SIZE} + 2 * ${FRAME_PAD})`,
+              top: `calc(${(STAT_ROWS[0].y / MAT_H) * 100}% - ${PLUS_SIZE} / 2 - ${FRAME_PAD})`,
+              height: `calc(${((STAT_ROWS[STAT_ROWS.length - 1].y - STAT_ROWS[0].y) / MAT_H) * 100}% + ${PLUS_SIZE} + 2 * ${FRAME_PAD})`,
+            }}
+          />
           {STAT_ROWS.map(row => (
             <StatPlusButton
               key={row.key}
@@ -942,15 +981,29 @@ export default function PlayerMat({
               onClick={() => controls.onAddStat(row.key)}
             />
           ))}
-          <LevelUpBox
-            level={lvl}
-            statPoints={statPoints}
-            state={controls.levelUp}
-            onClick={controls.onLevelUp}
-            refine={controls.refine}
-            onRefine={controls.onRefine}
-          />
-          <UndoBox label={controls.undoLabel} onClick={controls.onUndo} />
+          {/* Level Up / Stat Points / Refine / Undo: one framed column pinned to the bottom of the mat,
+              so the buttons sit together, low, with room between them and the "+" buttons above */}
+          <div
+            style={{
+              ...FRAME_STYLE,
+              pointerEvents: 'auto',
+              left: `calc(100% + 0.8cqw - ${FRAME_PAD})`,
+              bottom: `calc(-1 * ${FRAME_PAD})`,
+              width: `calc(${CONTROLS_W} + 2 * ${FRAME_PAD})`,
+              padding: FRAME_PAD,
+              display: 'flex', flexDirection: 'column', gap: '0.4rem',
+            }}
+          >
+            <LevelUpBox
+              level={lvl}
+              statPoints={statPoints}
+              state={controls.levelUp}
+              onClick={controls.onLevelUp}
+              refine={controls.refine}
+              onRefine={controls.onRefine}
+            />
+            <UndoBox label={controls.undoLabel} onClick={controls.onUndo} />
+          </div>
         </>
       )}
     </div>

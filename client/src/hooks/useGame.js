@@ -21,56 +21,97 @@
  *
  * Pop-ups (`popup` / `closePopup`): a refused move (showNotice) also opens a pop-up in the middle of
  * the screen, and each of YOUR phases opens a "what can I do now?" tip (data/phaseTips.js), unless the
- * player switched tips off (`phaseTips` / `setPhaseTips`, remembered).
+ * player switched prompts off (`promptsOn`, from usePrompts; remembered).
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Game, getOpponentAction, getOpponentDecision, resetLlmBreaker, isLlmBreakerOpen } from '../engine'
+import { Game, getOpponentAction, getOpponentDecision, resetLlmBreaker, isLlmBreakerOpen, seededRng } from '../engine'
 import { phaseTip } from '../data/phaseTips'
+import { REASONING_PREFIX } from '../data/logMarkers'
+import { battleEventsFor } from '../data/battleEvents'
+import { tutorialPhaseTip, TUTORIAL_TURNS } from '../data/tutorialTips'
 
-const YOU = 0
-const OPPONENT = 1
 const LLM_KEY = 'arena.llmOpponent'
-const TIPS_KEY = 'arena.phaseTips'
-
-function loadTipsSetting() {
-  try { return localStorage.getItem(TIPS_KEY) !== 'off' } catch { return true }   // on unless turned off
-}
 
 function loadLlmSetting() {
   try { return localStorage.getItem(LLM_KEY) !== 'off' } catch { return true }   // on unless the player turned it off
 }
 
-export function useGame(cardData) {
+export function useGame(cardData, savedPromptsOn = true, online = null) {
   // The engine object is mutated in place by the engine; `version` is bumped to re-render after each change.
   const [game, setGame] = useState(null)
+  const [battleEvents, setBattleEvents] = useState([])               // moves used so far: the battle scene plays them
+  const [gameId, setGameId] = useState(0)                           // changes with every new game (resets the battle scene)
+  const [tutorial, setTutorial] = useState(false)                    // playing the guided 3-turn tutorial
   const [version, setVersion] = useState(0)
   const [notice, setNotice] = useState(null)
   const [llmPref, setLlmPref] = useState(loadLlmSetting)            // what the player chose (remembered)
   const [llmStatus, setLlmStatus] = useState({ state: 'checking' })  // can the LLM be used at all? (is an API key configured?)
   const [llmTripped, setLlmTripped] = useState(false)               // switched off after 3 failures in a row (this session only)
   const [errorPopup, setErrorPopup] = useState(null)                 // { kind: 'error', title, lines }
-  const [phaseTips, setPhaseTipsState] = useState(loadTipsSetting)   // show a tip when each of your phases starts
   const [dismissedTip, setDismissedTip] = useState(null)             // the phase whose tip was already closed
   const noticeTimer = useRef(null)
 
+  // Which seat is yours: always 0 in a local game, 0 or 1 online (the server decides who goes first).
+  const YOU = game ? (game.mySeat ?? 0) : 0
+  const OPPONENT = 1 - YOU
+  const isOnline = !!game && !!game.online
+
+  // The tutorial is made of prompts, so they are always on there (the saved setting is not changed)
+  const promptsOn = savedPromptsOn || tutorial
+  // Tutorial: it is over after your 3rd turn ends (you go first, so that is turn 6) or when someone faints
+  const tutorialDone = tutorial && !!game && (game.state.turnNumber > TUTORIAL_TURNS * 2 - 1 || game.phase === 'GAME_OVER')
+  const yourTurnNumber = game ? Math.ceil(game.state.turnNumber / 2) : 1
+
   const bump = useCallback(() => setVersion(v => v + 1), [])
 
+  /** Run an engine action for `actor` and tell the battle scene what happened (attack / defense moves only). */
+  const play = useCallback((game, action, actor) => {
+    const before = game.state.combatLog.length
+    game.dispatch(action, actor)
+    const events = battleEventsFor(game, action, actor, before, game.mySeat ?? 0)
+    if (events.length) setBattleEvents(list => [...list, ...events])
+  }, [])
+
+  // Where the pointer was last (mouse, drag or finger): a refused move shows its little note there
+  const pointer = useRef({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
+  useEffect(() => {
+    const move = (e) => {
+      const t = e.touches && e.touches[0] ? e.touches[0] : e
+      if (typeof t.clientX === 'number') pointer.current = { x: t.clientX, y: t.clientY }
+    }
+    const events = ['pointerdown', 'pointermove', 'mousemove', 'dragover', 'drop', 'touchstart', 'touchmove']
+    events.forEach(n => window.addEventListener(n, move, { passive: true, capture: true }))
+    return () => events.forEach(n => window.removeEventListener(n, move, { capture: true }))
+  }, [])
+  const [toast, setToast] = useState(null)                           // { id, message, x, y }: the little note over the click
+  const toastTimer = useRef(null)
+  const toastId = useRef(0)
+
   /**
-   * Explain why something was refused: in the side panel for 4 s and, unless `popup: false`, also in a
-   * pop-up in the middle of the screen that stays until it is closed.
+   * Explain why something was refused: in the side panel (it stays there until another move is refused),
+   * in a little note over the spot you clicked (a couple of seconds), and, unless `popup: false`, also in a
+   * pop-up in the middle of the screen that stays until it is closed. `popup: false` is for plain notices
+   * (not refusals): they show in the side panel for 4 s only.
    */
   const showNotice = useCallback((message, { popup: asPopup = true } = {}) => {
     setNotice(message)
     clearTimeout(noticeTimer.current)
-    noticeTimer.current = setTimeout(() => setNotice(null), 4000)
-    if (asPopup) setErrorPopup({ kind: 'error', title: 'You can’t do that', lines: [message] })
-  }, [])
+    if (!asPopup) noticeTimer.current = setTimeout(() => setNotice(null), 4000)
+    if (asPopup && promptsOn) setErrorPopup({ kind: 'error', title: 'You can’t do that', lines: [message] })
+    if (asPopup) {
+      setToast({ id: ++toastId.current, message, x: pointer.current.x, y: pointer.current.y })
+      clearTimeout(toastTimer.current)
+      toastTimer.current = setTimeout(() => setToast(null), 2800)
+    }
+  }, [promptsOn])
 
   // When one of YOUR phases starts (or setup), its tip shows until closed — once per phase per turn.
   // Worked out from the engine on every render, so it follows the game without extra effects.
-  const tipKey = game && (game.phase === 'SETUP' || game.decisionMaker() === YOU)
+  const tipKey = game && !tutorialDone && (game.phase === 'SETUP' || game.decisionMaker() === YOU)
     ? `${game.state.turnNumber}-${game.phase}` : null
-  const tip = phaseTips && tipKey && tipKey !== dismissedTip ? phaseTip(game.phase) : null
+  const tip = promptsOn && tipKey && tipKey !== dismissedTip
+    ? (tutorial ? tutorialPhaseTip(game.phase, yourTurnNumber) : phaseTip(game.phase))
+    : null
   const popup = errorPopup ?? (tip ? { kind: 'phase', ...tip } : null)
 
   /** ✕ / click outside / Escape: close the refused-move pop-up first, then the phase tip. */
@@ -78,11 +119,6 @@ export function useGame(cardData) {
     if (errorPopup) setErrorPopup(null)
     else if (tipKey) setDismissedTip(tipKey)
   }, [errorPopup, tipKey])
-
-  const setPhaseTips = useCallback((on) => {
-    setPhaseTipsState(on)
-    try { localStorage.setItem(TIPS_KEY, on ? 'on' : 'off') } catch { /* not remembered */ }
-  }, [])
 
   // Ask the server once whether an API key is configured. If not (or if there is no /api/opponent at all),
   // the game simply starts in Offline Bot mode: no failing requests, no warnings.
@@ -101,8 +137,9 @@ export function useGame(cardData) {
   }, [])
 
   // The LLM is used only when it is available, the player has it switched on, and it has not just failed 3 times
-  const llmEnabled = llmStatus.state === 'ready' && llmPref && !llmTripped
-  const llmNote = llmStatus.state === 'unavailable' ? `LLM unavailable – ${llmStatus.reason}`
+  const llmEnabled = llmStatus.state === 'ready' && llmPref && !llmTripped && !tutorial
+  const llmNote = tutorial ? 'The tutorial always uses the Offline Bot'
+    : llmStatus.state === 'unavailable' ? `LLM unavailable – ${llmStatus.reason}`
     : llmStatus.state === 'checking' ? 'Checking LLM…'
     : llmTripped && llmPref ? 'LLM switched off after 3 failed attempts – click LLM Opponent to retry' : null
 
@@ -116,12 +153,19 @@ export function useGame(cardData) {
   }, [game, llmStatus])
 
   /** Start a new game. The opponent does its free setup placements immediately (it is not a turn). */
-  const startGame = useCallback(async (playerPokemon, opponentPokemon) => {
-    const game = Game.create({ cardData, pokemon: [playerPokemon, opponentPokemon] })
-    for (let guard = 0; guard < 10 && game.getValidActions(OPPONENT).some(a => a.actionType !== 'SETUP_DONE'); guard++) {
-      game.dispatch(await getOpponentAction(game, { actor: OPPONENT, delayMs: 0 }), OPPONENT)
+  const startGame = useCallback(async (playerPokemon, opponentPokemon, { tutorial: isTutorial = false } = {}) => {
+    const game = Game.create({
+      cardData, pokemon: [playerPokemon, opponentPokemon],
+      ...(isTutorial ? { rng: seededRng(2026) } : {}),
+    })
+    game.mySeat = 0
+    for (let guard = 0; guard < 10 && game.getValidActions(1).some(a => a.actionType !== 'SETUP_DONE'); guard++) {
+      game.dispatch(await getOpponentAction(game, { actor: 1, delayMs: 0 }), 1)
     }
-    game.dispatch({ actionType: 'SETUP_DONE' }, OPPONENT)
+    game.dispatch({ actionType: 'SETUP_DONE' }, 1)
+    setTutorial(isTutorial)
+    setBattleEvents([])
+    setGameId(n => n + 1)
     setGame(game)
     setNotice(null)
     setErrorPopup(null)
@@ -130,11 +174,50 @@ export function useGame(cardData) {
     bump()
   }, [cardData, bump])
 
-  const endGame = useCallback(() => {
+  /**
+   * Start (or, after a dropped connection, rebuild) an online match. Both players build the same game from
+   * the server's seed; `log` holds the moves already played when you rejoin a running match.
+   */
+  const startOnlineGame = useCallback(({ seat, seed, pokemon, log = [] }) => {
+    const game = Game.create({ cardData, pokemon, rng: seededRng(seed) })
+    game.mySeat = seat
+    game.online = true
+    for (const { seat: who, action } of log) {
+      try { game.dispatch(action, who) } catch (err) { console.error('Could not replay a move', action, err) }
+    }
+    setTutorial(false)
+    setBattleEvents([])
+    setGameId(n => n + 1)
+    setGame(game)
+    setNotice(null)
     setErrorPopup(null)
+    setDismissedTip(null)
+    bump()
+  }, [cardData, bump])
+
+  /** The other player's move arrived from the server: run it exactly like a local move. */
+  const applyRemote = useCallback((seat, action) => {
+    if (!game) return
+    try {
+      play(game, action, seat)
+    } catch (err) {
+      console.error('Opponent move could not be applied (out of sync?)', action, err)
+      showNotice('The game went out of sync with your opponent. Leave the match and start a new one.', { popup: false })
+    }
+    bump()
+  }, [game, play, bump, showNotice])
+
+  const endGame = useCallback(() => {
+    online?.leave()
+    setErrorPopup(null)
+    setNotice(null)
+    setToast(null)
+    setLlmTripped(false)
+    setTutorial(false)
+    setBattleEvents([])
     setGame(null)
     bump()
-  }, [bump])
+  }, [bump, online])
 
   /** Send one of YOUR actions to the engine. Returns true if the engine accepted it. */
   const dispatch = useCallback((action) => {
@@ -143,20 +226,25 @@ export function useGame(cardData) {
       showNotice('Wait for your opponent to finish their turn.')
       return false
     }
+    if (isOnline && online && !online.connected) {
+      showNotice('Reconnecting to the server… try again in a moment.', { popup: false })
+      return false
+    }
     try {
-      game.dispatch(action, YOU)
+      play(game, action, YOU)
+      if (isOnline) online.sendAction(action)
       bump()
       return true
     } catch (err) {
       showNotice(err.message)
       return false
     }
-  }, [game, bump, showNotice])
+  }, [game, bump, showNotice, play, YOU, OPPONENT, isOnline, online])
 
   /** Take back your last small action (placing, selling, discarding, levelling up ...). */
   const undo = useCallback(() => {
-    if (game && game.decisionMaker() !== OPPONENT && game.undo()) bump()
-  }, [game, bump])
+    if (game && !isOnline && game.decisionMaker() !== OPPONENT && game.undo()) bump()   // no undo online: it could not be shared
+  }, [game, bump, isOnline, OPPONENT])
 
   /** Run any engine call that changes the game (e.g. the developer HP buttons) and re-render. */
   const mutate = useCallback((fn) => {
@@ -167,7 +255,7 @@ export function useGame(cardData) {
 
   // ── The asynchronous opponent loop ──────────────────────────────────
   useEffect(() => {
-    if (!game || game.decisionMaker() !== OPPONENT) return undefined
+    if (!game || isOnline || tutorialDone || game.decisionMaker() !== OPPONENT) return undefined
 
     let cancelled = false
     ;(async () => {
@@ -184,7 +272,7 @@ export function useGame(cardData) {
           } else if (decision.source === 'fallback') {
             showNotice(`LLM opponent unavailable (${decision.warning}) The offline bot played this move.`, { popup: false })
           } else if (decision.reasoning) {
-            game.state.log(`💭 ${decision.reasoning}`)
+            game.state.log(`${REASONING_PREFIX}${decision.reasoning}`)
           }
         }
       } catch (err) {
@@ -194,42 +282,50 @@ export function useGame(cardData) {
       }
       if (cancelled) return
       try {
-        game.dispatch(action, OPPONENT)
+        play(game, action, OPPONENT)
       } catch (err) {
         // Should not happen (the action came from the engine's own list of valid actions)
         console.error('Opponent action was rejected', action, err)
         const fallback = game.getValidActions(OPPONENT)[0]
-        if (fallback) game.dispatch(fallback, OPPONENT)
+        if (fallback) play(game, fallback, OPPONENT)
       }
       bump()
     })()
 
     return () => { cancelled = true }
-  }, [game, version, bump, llmEnabled, showNotice])
+  }, [game, version, bump, llmEnabled, showNotice, tutorialDone, play, isOnline, OPPONENT])
 
   // Dev server only: lets browser tests / the console poke the running game (window.__arena.game)
   useEffect(() => {
-    if (import.meta.env.DEV) window.__arena = { game, bump }
-  }, [game, bump])
+    if (import.meta.env.DEV) window.__arena = { game, bump, act: dispatch, play: (action, actor = 0) => { play(game, action, actor); bump() }, emit: (events) => setBattleEvents(list => [...list, ...events]) }
+  }, [game, bump, play, dispatch])
 
   return {
     game,
+    gameId,
+    battleEvents,
     version,
     notice,
     showNotice,
+    toast,
     popup,
     closePopup,
-    phaseTips,
-    setPhaseTips,
     startGame,
+    startOnlineGame,
+    applyRemote,
     endGame,
     dispatch,
     undo,
     mutate,
     bump,
-    isOpponentThinking: !!game && game.decisionMaker() === OPPONENT,
+    isOpponentThinking: !!game && !tutorialDone && game.decisionMaker() === OPPONENT,
+    online: isOnline,
+    mySeat: YOU,
+    prompts: promptsOn,
+    tutorial,
+    tutorialDone,
     llmEnabled,
-    llmAvailable: llmStatus.state === 'ready',
+    llmAvailable: llmStatus.state === 'ready' && !tutorial,
     llmNote,
     setLlmEnabled,
   }

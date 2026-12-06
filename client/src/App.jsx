@@ -13,7 +13,7 @@
  *
  * Layout: opponent row (mirrored), your row: [phase bar] [mat + Held/Use/Sell slots] [hand].
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import PlayerMat   from './components/PlayerMat'
 import HandRow     from './components/HandRow'
 import CardOverlay from './components/CardOverlay'
@@ -23,17 +23,22 @@ import { STATUS_DETAILS } from './data/rulesText'
 import { BonusLine } from './components/BonusLine'
 import {
   PhaseBar, CardContextMenu, ConfirmDialog, QuestionDialog, SyncDialog, BoardRow, MatArea, PokemonSelector, OpponentModeToggle,
-  InfoPopup, RulesLink,
+  InfoPopup, RefusalToast, RulesLink, PANEL_BOX, PANEL_TEXT,
 } from './components/GameChrome'
 import { useDeckPreloader } from './hooks/useDeckPreloader'
 import { useCardRegistry }  from './hooks/useCardRegistry'
 import { useGame } from './hooks/useGame'
+import { useOnline } from './hooks/useOnline'
+import OnlineLobby from './components/OnlineLobby'
+import BattleScene from './components/BattleScene'
+import StartScreen from './components/StartScreen'
+import TutorialDoneOverlay from './components/TutorialDoneOverlay'
+import { REASONING_PREFIX } from './data/logMarkers'
+import { tutorialConfirmIntro } from './data/tutorialTips'
+import { usePrompts } from './hooks/usePrompts'
 import { useBattleMusic } from './hooks/useBattleMusic'
 import { Phases } from './engine'
 import { isTouchInput } from './touch'
-
-/* Developer HP buttons (dev server only): try Blaze and game over without playing a whole match */
-const SHOW_DEBUG_HP = import.meta.env.DEV
 
 const POKEMON_OPTIONS = [
   { id: 'charizard', label: 'Charizard', colour: '#f97316', typing: 'Fire / Flying' },
@@ -67,10 +72,14 @@ const BACKGROUND = {
 /* ─── Root App ──────────────────────────────────────────────────────── */
 export default function App() {
   const { registry, getCard } = useCardRegistry()
-  const g = useGame(registry)
+  const { promptsOn, setPromptsOn } = usePrompts()
+  const online = useOnline()
+  const g = useGame(registry, promptsOn, online)
+  const showPrompts = g.prompts        // always true inside the tutorial
   const { game } = g
   const music = useBattleMusic(!!game)   // battle music starts once the Pokémon are chosen (Start Battle!)
 
+  const [screen, setScreen] = useState('start')   // 'start' menu or 'select' (pick Pokémon) before a game
   const [playerPokemon,   setPlayerPokemon]   = useState('charizard')
   const [opponentPokemon, setOpponentPokemon] = useState('gengar')
   const [drag,     setDrag]     = useState(null) // { card, from: 'hand'|'mat'|'held', zone?, index? }
@@ -84,16 +93,83 @@ export default function App() {
 
   useDeckPreloader(playerPokemon, game ? 'PLAY' : 'SETUP')
 
+  // Online: what to do when the server finds you a match (or puts you back into a running one), and when the
+  // other player moves. The Pokémon shown on each mat come from the match; `seat` is which player you are.
+  useEffect(() => {
+    online.setHandlers({
+      onMatch: (m) => {
+        setPlayerPokemon(m.pokemon[m.seat]); setOpponentPokemon(m.pokemon[1 - m.seat])
+        setDrag(null); setMenu(null); setConfirm(null); setQuestion(null); setGrid(null); setOverlay(null); setHover(null)
+        g.startOnlineGame(m)
+      },
+      onRemoteAction: g.applyRemote,
+      onRejected: (message) => g.showNotice(`The server refused that move: ${message}`, { popup: false }),
+    })
+  })
+
+  /* Reload game: drop everything and go back to a clean start screen */
+  const reloadGame = () => {
+    setDrag(null); setMenu(null); setConfirm(null); setQuestion(null); setGrid(null); setOverlay(null); setHover(null)
+    setPlayerPokemon('charizard'); setOpponentPokemon('gengar')
+    online.leave()
+    g.endGame()
+    setScreen('start')
+  }
+
+  /* ── Start screen ── */
+  if (!game && screen === 'start') {
+    return (
+      <StartScreen
+        ready={!!registry}
+        promptsOn={promptsOn}
+        onStart={() => setScreen('select')}
+        onOnline={() => setScreen('online')}
+        onlineAvailable={online.status !== 'unavailable'}
+        onTutorial={() => { setPlayerPokemon('pikachu'); setOpponentPokemon('gengar'); g.startGame('pikachu', 'gengar', { tutorial: true }) }}
+        onTogglePrompts={() => setPromptsOn(!promptsOn)}
+        onReload={reloadGame}
+      />
+    )
+  }
+
+  /* ── Online lobby: Quick Match / room codes ── */
+  if (!game && screen === 'online') {
+    return (
+      <OnlineLobby
+        online={online}
+        options={POKEMON_OPTIONS}
+        pokemon={playerPokemon}
+        onPokemon={setPlayerPokemon}
+        onBack={() => setScreen('start')}
+        ready={!!registry}
+      />
+    )
+  }
+
+  /* ── Reconnecting to a running online match after a page reload ── */
+  if (!game && online.status === 'playing') {
+    return (
+      <div className="flex items-center justify-center app-screen text-white font-black text-2xl" style={BACKGROUND}>
+        <div className="bg-black/70 border-2 border-yellow-400/70 rounded-2xl px-8 py-5 animate-pulse">Reconnecting to your match…</div>
+      </div>
+    )
+  }
+
   /* ── Pokémon pick screen ── */
   if (!game) {
     return (
       <div className="relative flex flex-col app-screen overflow-hidden select-none" style={BACKGROUND}>
         <div className="absolute inset-0 bg-black/10 pointer-events-none" />
         <RulesLink className="absolute top-3 right-3 z-[60]" />
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-black/60 backdrop-blur-sm px-4 overflow-y-auto">
-          <h1 className="text-4xl font-black text-white drop-shadow-lg tracking-wide">
-            ⚡ Pokémon <span className="text-yellow-400">Arena!</span>
-          </h1>
+        <button
+          type="button"
+          onClick={() => setScreen('start')}
+          className="absolute top-3 left-3 z-[60] px-3 py-1.5 rounded-lg bg-black/60 text-white font-bold text-sm border border-white/30 hover:bg-yellow-400 hover:text-black"
+        >
+          ← Back
+        </button>
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/60 backdrop-blur-sm px-4 overflow-y-auto">
+          <img src="/assets/optimized/startScreen/pokemonArenaTitle.webp" alt="Pokémon Arena!" className="w-[24rem] max-w-full drop-shadow-2xl" draggable={false} />
           <PokemonSelector label="Your Pokémon" options={POKEMON_OPTIONS} selected={playerPokemon}   onSelect={setPlayerPokemon} />
           <PokemonSelector label="Opponent"     options={POKEMON_OPTIONS} selected={opponentPokemon} onSelect={setOpponentPokemon} />
           <OpponentModeToggle llm={g.llmEnabled} onChange={g.setLlmEnabled} available={g.llmAvailable} note={g.llmNote} />
@@ -114,17 +190,21 @@ export default function App() {
   }
 
   /* ── Everything below reads from the engine ── */
-  const me  = game.player(0)
-  const opp = game.player(1)
+  const ME  = game.mySeat ?? 0                    // your seat: 0 in a local game, 0 or 1 online
+  const OPP = 1 - ME
+  const me  = game.player(ME)
+  const opp = game.player(OPP)
   const phase = game.phase
-  const decision = game.decisionMaker()           // 0 = you, 1 = opponent, null = setup / game over
+  const decision = game.decisionMaker()           // ME = you, OPP = opponent, null = setup / game over
   const thinking = g.isOpponentThinking
-  const myTurn = decision === 0
-  const gameOver = phase === Phases.GAME_OVER
+  const myTurn = decision === ME
+  const forfeited = !!online.result && g.online      // the server ended the match (someone left or gave up)
+  const iWon = forfeited ? online.result.winnerSeat === ME : game.winner === me
+  const gameOver = phase === Phases.GAME_OVER || forfeited
   const inSetup = phase === Phases.SETUP
   const locked = thinking || gameOver             // your controls are locked
   const pending = game.state.pendingAttack
-  const syncPrompt = game.syncPrompt(0)           // Umbreon's Synchronize question for you, if any
+  const syncPrompt = game.syncPrompt(ME)           // Umbreon's Synchronize question for you, if any
 
   const ui = (c) => (c ? getCard(c.id) : null)    // engine card → card data for rendering
 
@@ -147,7 +227,7 @@ export default function App() {
     }
   }
 
-  const sideIndex = (side) => (side === 'player' ? 0 : 1)
+  const sideIndex = (side) => (side === 'player' ? ME : OPP)
   const ownerState = (side) => {
     const p = game.player(sideIndex(side))
     return { ep: p.ep, ap: p.ap, stats: p.pokemon.stats, statusEffects: mapToObject(p.pokemon.statusEffects) }
@@ -184,11 +264,15 @@ export default function App() {
         title: q.title,
         subtitle: bits.length ? `${q.text} (Cost: ${bits.join(' and ')})` : q.text,
         cards: q.choices.map(ch => ({ key: ch.value, card: getCard(ch.cardId) })).filter(c => c.card),
-        onPick: (key, card) => setConfirm({
-          title: 'Choose this card?',
-          lines: [card.name, ...(bits.length ? [`Cost: ${bits.join(' and ')}`] : [])],
-          onConfirm: () => { setGrid(null); onAnswer(key) },
-        }),
+        onPick: (key, card) => {
+          const choose = () => { setGrid(null); onAnswer(key) }
+          if (!showPrompts) return choose()
+          setConfirm({
+            title: 'Choose this card?',
+            lines: [card.name, ...(bits.length ? [`Cost: ${bits.join(' and ')}`] : [])],
+            onConfirm: choose,
+          })
+        },
         footer: q.required
           ? { label: 'Cancel', onClick: close }
           : { label: 'No thanks', onClick: () => { setGrid(null); onSkip() } },
@@ -208,21 +292,19 @@ export default function App() {
   const startRefine = () => {
     if (guard()) return
     setHover(null)
-    const pv = game.preview({ actionType: 'REFINE', options: { pick: 0 } }, 0)
+    const pv = game.preview({ actionType: 'REFINE', options: { pick: 0 } }, ME)
     if (!pv.ok) return g.showNotice(pv.reason)
-    setConfirm({
-      title: pv.title,
-      lines: pv.lines,
-      onConfirm: () => {
-        const q = game.questions({ actionType: 'REFINE' }, 0)[0]
-        if (!q) return g.showNotice('Your deck is empty.')
-        presentQuestion(q, {
-          onAnswer: (value) => run({ actionType: 'REFINE', options: { pick: value } }),
-          onSkip: () => {},
-          onCancel: () => {},
-        })
-      },
-    })
+    const afterConfirm = () => {
+      const q = game.questions({ actionType: 'REFINE' }, ME)[0]
+      if (!q) return g.showNotice('Your deck is empty.')
+      presentQuestion(q, {
+        onAnswer: (value) => run({ actionType: 'REFINE', options: { pick: value } }),
+        onSkip: () => {},
+        onCancel: () => {},
+      })
+    }
+    if (!showPrompts) return afterConfirm()
+    setConfirm({ title: pv.title, lines: g.tutorial ? [tutorialConfirmIntro('REFINE'), ...pv.lines] : pv.lines, onConfirm: afterConfirm })
   }
 
   // Ask the engine what the action would do, show it, and send it if the player confirms.
@@ -231,16 +313,18 @@ export default function App() {
   const confirmAction = (action, card = null) => {
     if (guard()) return
     setHover(null)
-    const questions = game.questions(action, 0)
+    const questions = game.questions(action, ME)
 
     const finish = (options) => {
       const finalAction = Object.keys(options).length ? { ...action, options } : action
-      const pv = game.preview(finalAction, 0)
+      const pv = game.preview(finalAction, ME)
       if (!pv.ok) return g.showNotice(pv.reason)
       const lines = pv.output
         ? [...pv.lines.slice(0, 2), ...valueLines(pv.output, card), ...pv.lines.slice(2)]
         : pv.lines
-      setConfirm({ title: pv.title, lines, onConfirm: () => run(finalAction) })
+      if (!showPrompts) return run(finalAction)        // prompts are off: no confirmation, just do it
+      const shown = g.tutorial ? [tutorialConfirmIntro(action.actionType), ...lines] : lines
+      setConfirm({ title: pv.title, lines: shown, onConfirm: () => run(finalAction) })
     }
     const ask = (i, options) => {
       if (i >= questions.length) return finish(options)
@@ -254,7 +338,7 @@ export default function App() {
 
     // Impossible actions fail with the engine's own message instead of asking pointless questions
     if (!questions.some(q => q.required)) {
-      const first = game.preview(action, 0)
+      const first = game.preview(action, ME)
       if (!first.ok) return g.showNotice(first.reason)
     }
     ask(0, {})
@@ -398,7 +482,7 @@ export default function App() {
    * attack card on your mat); Defense shows ONLY while you are defending. Never the other way round. */
   const previewLine = (h) => {
     if (!h || h.side !== 'player' || !isOnMyMat(h.card)) return null
-    const info = game.cardInfo(h.card.id, 0)
+    const info = game.cardInfo(h.card.id, ME)
     if (info.kind === 'damage' && phase === Phases.ATTACK && myTurn) return { label: 'Damage', bonus: info, notes: info.notes }
     if (info.kind === 'block' && phase === Phases.DEFENSE && myTurn) {
       if (h.card.copiesLastDefense) return { label: 'Defense', text: 'copies your opponent’s last defense card', notes: [] }
@@ -425,83 +509,83 @@ export default function App() {
       const act = inSetup
         ? { actionType: 'SETUP_PLACE', moveId: dragged.id, target: draggedZone }
         : { actionType: 'PLACE_MOVE',  moveId: dragged.id, target: draggedZone }
-      if (game.canDo(act, 0)) placeZone = draggedZone
+      if (game.canDo(act, ME)) placeZone = draggedZone
     }
   }
   const dragFromHand = drag?.from === 'hand'
   const dragIsHeldItem = dragFromHand && dragged.cardType === 'item' && dragged.held
 
   /* ── Controls next to the mat ── */
-  const levelState = game.levelUpStatus(0)
+  const levelState = game.levelUpStatus(ME)
   const controls = {
-    refine: locked ? { ok: false, reason: 'Wait for your opponent to finish their turn.', cost: { ep: 5 } } : game.refineStatus(0),
+    refine: locked ? { ok: false, reason: 'Wait for your opponent to finish their turn.', cost: { ep: 5 } } : game.refineStatus(ME),
     onRefine: () => startRefine(),
     levelUp: locked ? { ...levelState, ok: false, reason: 'Wait for your opponent to finish their turn.' } : levelState,
     onLevelUp: () => confirmAction({ actionType: 'LEVEL_UP' }),
     addStat: (key) => {
       if (locked) return { ok: false, reason: 'Wait for your opponent to finish their turn.' }
-      const pv = game.preview({ actionType: 'ALLOCATE_STAT', target: key }, 0)
+      const pv = game.preview({ actionType: 'ALLOCATE_STAT', target: key }, ME)
       return { ok: pv.ok, reason: pv.reason }
     },
     onAddStat: (key) => { if (!guard()) run({ actionType: 'ALLOCATE_STAT', target: key }) },
-    undoLabel: locked ? null : game.undoLabel,
+    undoLabel: locked || g.online ? null : game.undoLabel,
     onUndo: () => { if (!guard()) g.undo() },
   }
 
   const canDraw = myTurn && !locked && me.deck.count + me.discardPile.length > 0 &&
-    game.canDo({ actionType: 'DRAW_EXTRA' }, 0)
+    game.canDo({ actionType: 'DRAW_EXTRA' }, ME)
 
   /* ── Phase bar content ── */
   let title = ''
   let hint = ''
   let buttons = []
-  if (gameOver)      { title = 'Game Over'; hint = game.winner === me ? 'You won!' : 'You lost.' }
+  if (gameOver)      { title = 'Game Over'; hint = iWon ? 'You won!' : 'You lost.' }
   else if (inSetup)  {
     title = 'Setup'
-    hint = 'Drag 1 attack move and 1 defense move onto your mat for free, then press Ready.'
-    buttons = [{ label: 'Ready — Start Battle ▶', onClick: () => run({ actionType: 'SETUP_DONE' }) }]
+    if (g.online && game.state.setupReady[ME]) {
+      hint = 'Waiting for your opponent to finish setting up…'
+    } else {
+      hint = 'Drag 1 attack move and 1 defense move onto your mat for free, then press Ready.'
+      buttons = [{ label: 'Ready: Start Battle', onClick: () => run({ actionType: 'SETUP_DONE' }) }]
+    }
   } else if (thinking) {
     title = phase === Phases.DEFENSE ? 'Opponent is defending' : 'Opponent’s turn'
     hint = phase === Phases.DEFENSE ? 'They are choosing a defense.' : 'Your controls are locked until they finish.'
   } else if (phase === Phases.MAIN) {
     title = 'Your Main Phase'
     hint = 'Place a move, sell / discard / use cards, level up. Drag cards or right-click them.'
-    buttons = [{ label: 'Go to Attack ▶', onClick: () => run({ actionType: 'END_MAIN' }) }]
+    buttons = [{ label: 'Go to Attack', onClick: () => run({ actionType: 'END_MAIN' }) }]
   } else if (phase === Phases.ATTACK) {
     title = 'Your Attacking Phase'
     hint = 'Right-click an attack card on your mat and choose Attack, or skip.'
-    buttons = [{ label: 'Skip Attack ▶', onClick: () => run({ actionType: 'SKIP_ATTACK' }) }]
+    buttons = [{ label: 'Skip Attack', onClick: () => run({ actionType: 'SKIP_ATTACK' }) }]
   } else if (phase === Phases.DEFENSE) {
     title = 'Defend!'
     hint = 'Right-click a defense card on your mat and choose Defend, or take the hit.'
-    buttons = [{ label: 'No Defense', tone: 'secondary', onClick: () => confirmAction({ actionType: 'NO_DEFENSE' }) }]
+    buttons = [{ label: 'No Defense', onClick: () => confirmAction({ actionType: 'NO_DEFENSE' }) }]
   } else if (phase === Phases.TURN_END) {
     title = 'End of your turn'
     hint = 'Finish with 5 or fewer cards in hand (drag extras to the discard pile).'
-    buttons = [{ label: 'End Turn ▶', onClick: () => run({ actionType: 'END_TURN' }) }]
+    buttons = [{ label: 'End Turn', onClick: () => run({ actionType: 'END_TURN' }) }]
   }
 
   // Attack from the opponent that you are about to answer
   let incoming = null
   const forcedDefense = pending && pending.options && pending.options.forceDefense
     ? me.mat.defenseMoves.find(c => c.id === pending.options.forceDefense) : null
-  if (pending && pending.attackerIndex === 1 && decision === 0) {
-    const atkInfo = game.cardInfo(pending.attackCard, 1)
+  if (pending && pending.attackerIndex === OPP && decision === ME) {
+    const atkInfo = game.cardInfo(pending.attackCard, OPP)
     incoming = (
-      <div className="rounded bg-red-900/60 border border-red-400/50 text-red-100 text-[10px] leading-snug px-2 py-1.5">
-        ⚔️ Opponent attacks with <b>{pending.attackCard.name}</b>
+      <div className={`${PANEL_BOX} ${PANEL_TEXT} flex flex-col gap-1`}>
+        <div>Opponent attacks with <b>{pending.attackCard.name}</b></div>
         <div>Damage: <BonusLine b={atkInfo} /></div>
-        {forcedDefense && <div className="text-yellow-300">You must defend with {forcedDefense.name} (Ember).</div>}
-        {me.fx.cannotDefend && <div className="text-yellow-300">Taunt: you cannot use a defense move.</div>}
+        {forcedDefense && <div>You must defend with {forcedDefense.name} (Ember).</div>}
+        {me.fx.cannotDefend && <div>Taunt: you cannot use a defense move.</div>}
       </div>
     )
   }
 
-  const debug = SHOW_DEBUG_HP && !inSetup && !gameOver
-    ? { onHp: (side, delta) => g.mutate(gm => gm.devAdjustHp(side === 'player' ? 0 : 1, delta)) }
-    : null
-
-  const overlaySide = overlay ? sideIndex(overlay.side) : 0
+  const overlaySide = overlay ? sideIndex(overlay.side) : ME
   // Whoever has to act (their turn, or defending against an attack) gets the bigger mat; the other sinks back
   const rowGrow = (index) => (decision === null ? 1 : decision === index ? 1.2 : 0.9)
 
@@ -509,6 +593,19 @@ export default function App() {
     <div className="relative flex flex-col app-screen overflow-hidden select-none" style={BACKGROUND}>
       {/* Light tint only — keeps the background image clearly visible */}
       <div className="absolute inset-0 bg-black/10 pointer-events-none" />
+
+      {/* Online: who you are playing, connection problems, and the way out */}
+      {g.online && !gameOver && (
+        <OnlineBar
+          code={online.matchCode}
+          connected={online.connected}
+          away={online.opponentAway}
+          onForfeit={() => { if (window.confirm('Give up this match? Your opponent wins.')) online.forfeit() }}
+        />
+      )}
+
+      {/* Battle scene: sprites, move animations and the "who used what" caption */}
+      <BattleScene key={g.gameId} events={g.battleEvents} getCard={getCard} playerPokemon={playerPokemon} opponentPokemon={opponentPokemon} />
 
       {/* Enlarged card (opens on click) with hover tooltips on each printed part */}
       <CardOverlay
@@ -526,7 +623,9 @@ export default function App() {
       <CardGridOverlay grid={grid} />
 
       {/* Refused moves and "what can I do now?" phase tips — stays until ✕ or a click outside */}
-      <InfoPopup popup={g.popup} onClose={g.closePopup} onDisableTips={() => g.setPhaseTips(false)} />
+      <InfoPopup popup={g.popup} onClose={g.closePopup} onDisableTips={g.tutorial ? undefined : () => setPromptsOn(false)} />
+
+      <RefusalToast toast={g.toast} />
 
       <QuestionDialog question={question} />
 
@@ -551,16 +650,31 @@ export default function App() {
       />
 
       {/* ── GAME OVER overlay ── */}
-      {gameOver && (
+      {g.tutorialDone && (
+        <TutorialDoneOverlay
+          onBack={(turnOff) => {
+            if (turnOff) setPromptsOn(false)
+            setDrag(null); setMenu(null); setConfirm(null); setQuestion(null); setGrid(null); setOverlay(null); setHover(null)
+            setScreen('start')
+            g.endGame()
+          }}
+        />
+      )}
+      {gameOver && !g.tutorial && (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-black/70 backdrop-blur-sm">
           <h1 className="text-5xl font-black text-yellow-400 drop-shadow-lg">
-            {game.winner === me ? '🏆 You Win!' : '💀 You Lose'}
+            {iWon ? 'You Win!' : 'You Lose'}
           </h1>
+          {forfeited && (
+            <div className="text-white/90 font-bold text-lg">
+              {iWon ? 'Your opponent left the match.' : 'You left the match.'}
+            </div>
+          )}
           <button
-            onClick={() => { setDrag(null); setMenu(null); setConfirm(null); setQuestion(null); setGrid(null); setOverlay(null); setHover(null); g.endGame() }}
+            onClick={() => { setDrag(null); setMenu(null); setConfirm(null); setQuestion(null); setGrid(null); setOverlay(null); setHover(null); setScreen('start'); g.endGame() }}
             className="px-8 py-3 rounded-2xl bg-white/20 text-white font-bold text-lg hover:bg-white/30 transition-all"
           >
-            Play Again
+            {g.online ? 'Back to menu' : 'Play Again'}
           </button>
         </div>
       )}
@@ -568,13 +682,12 @@ export default function App() {
       {/* ── BOARD ── */}
       <div className="relative z-10 flex flex-col h-full">
         {/* Opponent row — mirrored: their hand sits on THEIR right (screen left) */}
-        <BoardRow side="opponent" mirrored grow={rowGrow(1)}>
+        <BoardRow side="opponent" mirrored grow={rowGrow(OPP)}>
           <div className="shrink-0 w-36 lg:w-44 flex flex-col items-end gap-1.5 p-1">
             <RulesLink />
-            <span className="text-white/60 text-[10px] font-bold uppercase tracking-widest">Opponent</span>
           </div>
 
-          <MatArea shift={-1} reserveLeft dim={decision !== null && decision !== 1}>
+          <MatArea shift={-1} reserveLeft dim={decision !== null && decision !== OPP}>
             <PlayerMat
               slotsReserve
               sideSlots={{
@@ -584,8 +697,9 @@ export default function App() {
               }}
               pokemonId={opponentPokemon}
               playerLabel="Opponent"
+              flipped
               playerState={matState(opp, opponentPokemon)}
-              isActive={decision === 1}
+              isActive={decision === OPP}
               glowIds={glowFor('opponent')}
               onCardClick={(card) => openOverlay(card, 'opponent')}
               onHover={(card, rect) => handleHover(card, rect, 'opponent')}
@@ -603,7 +717,7 @@ export default function App() {
         </BoardRow>
 
         {/* Your row — phase bar on the left, hand on the right */}
-        <BoardRow side="player" grow={rowGrow(0)}>
+        <BoardRow side="player" grow={rowGrow(ME)}>
           <PhaseBar
             phase={phase}
             title={title}
@@ -612,16 +726,15 @@ export default function App() {
             thinking={thinking}
             buttons={buttons}
             incoming={incoming}
-            thinkingText={g.llmEnabled ? 'Opponent is thinking…' : 'Opponent is taking their turn…'}
-            log={game.eventLog.filter(l => showReasoning || !l.startsWith('💭')).slice(-6)}
-            opponentMode={{ llm: g.llmEnabled, onChange: g.setLlmEnabled, available: g.llmAvailable, note: g.llmNote }}
-            reasoning={{ show: showReasoning, onChange: setShowReasoning }}
-            tips={{ show: g.phaseTips, onChange: g.setPhaseTips }}
+            thinkingText={g.online ? 'Waiting for your opponent…' : g.llmEnabled ? 'Opponent is thinking…' : 'Opponent is taking their turn…'}
+            log={game.eventLog.filter(l => showReasoning || !l.startsWith(REASONING_PREFIX)).slice(-6)}
+            opponentMode={g.online ? null : { llm: g.llmEnabled, onChange: g.setLlmEnabled, available: g.llmAvailable, note: g.llmNote }}
+            reasoning={g.online ? null : { show: showReasoning, onChange: setShowReasoning }}
+            tips={g.tutorial ? null : { show: promptsOn, onChange: setPromptsOn }}
             music={music}
-            debug={debug}
           />
 
-          <MatArea shift={1} reserveRight dim={decision !== null && decision !== 0}>
+          <MatArea shift={1} reserveRight dim={decision !== null && decision !== ME}>
             <PlayerMat
               slotsReserve
               sideSlots={{
@@ -675,6 +788,28 @@ export default function App() {
           />
         </BoardRow>
       </div>
+    </div>
+  )
+}
+
+
+/* Online match strip at the top centre: room code, "opponent disconnected" and "reconnecting" notes, Forfeit */
+function OnlineBar({ code, connected, away, onForfeit }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!away) return undefined
+    const t = setInterval(() => setNow(Date.now()), 500)
+    return () => clearInterval(t)
+  }, [away])
+  const secs = away ? Math.max(0, Math.ceil((away.until - now) / 1000)) : 0
+  return (
+    <div className="absolute top-2 left-1/2 -translate-x-1/2 z-[55] flex flex-col items-center gap-1 pointer-events-none" data-online-bar>
+      <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-black/75 border border-yellow-400/70 text-white text-xs font-black pointer-events-auto">
+        <span className="text-yellow-300 tracking-widest">ONLINE{code ? ` · ${code}` : ''}</span>
+        <button type="button" onClick={onForfeit} className="px-2 py-0.5 rounded-full bg-red-600/80 hover:bg-red-500 text-white" data-forfeit>Forfeit</button>
+      </div>
+      {!connected && <div className="px-3 py-1 rounded-lg bg-red-700/90 text-white text-xs font-bold">Connection lost. Reconnecting…</div>}
+      {away && <div className="px-3 py-1 rounded-lg bg-yellow-500 text-black text-xs font-bold">Your opponent disconnected. They have {secs}s to come back before they forfeit.</div>}
     </div>
   )
 }

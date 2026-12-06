@@ -13,7 +13,7 @@ export function phaseTip(phase) {
         title: 'Setup',
         lines: [
           'Drag 1 attack move and 1 defense move from your hand onto your mat. These first two are free.',
-          'Press "Ready — Start Battle ▶" on the left when you are done.',
+          'Press "Ready: Start Battle" on the left when you are done.',
           'Tip: left-click any card to enlarge it and read what it does.',
         ],
       }
@@ -27,7 +27,7 @@ export function phaseTip(phase) {
           'Use an item: drag it to the Use slot (1 item per turn). Held items go in the Held slot.',
           `Draw an extra card: click your deck (${Rules.EXTRA_CARD_EP_COST} EP). Refine: keep 1 of your top 3 cards (${Rules.REFINE_EP_COST} EP).`,
           `Level up (${Rules.LEVEL_UP_EP_COST} EP + ${Rules.LEVEL_UP_AP_COST} AP): heals 3 HP and gives stat points to spend.`,
-          'When you are ready, press "Go to Attack ▶".',
+          'When you are ready, press "Go to Attack".',
         ],
       }
     case 'ATTACK':
@@ -37,7 +37,7 @@ export function phaseTip(phase) {
           'You may make ONE attack this turn.',
           'Right-click an attack card on your mat (red glow) and choose Attack. You pay its AP cost.',
           'Your opponent then gets to defend before the damage is dealt.',
-          'Don\'t want to attack? Press "Skip Attack ▶".',
+          'Don\'t want to attack? Press "Skip Attack".',
         ],
       }
     case 'DEFENSE':
@@ -55,7 +55,7 @@ export function phaseTip(phase) {
         title: 'End of Your Turn',
         lines: [
           `You can hold at most ${Rules.MAX_HAND_SIZE} cards. Drag any extras to your discard pile.`,
-          'Press "End Turn ▶" to hand over to your opponent.',
+          'Press "End Turn" to hand over to your opponent.',
         ],
       }
     default:

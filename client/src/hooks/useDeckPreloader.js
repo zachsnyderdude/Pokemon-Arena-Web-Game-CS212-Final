@@ -31,7 +31,6 @@ export function useDeckPreloader(pokemonId, phase) {
     paths.push(`/assets/optimized/mats/${name}sMat.webp`)
     paths.push(`/assets/optimized/dials/${name}sApDial.webp`)
     paths.push(`/assets/optimized/dials/${name}sEpDial.webp`)
-    paths.push(`/assets/optimized/dials/${name}sDialBackground.webp`)
 
     // All token images (small — cheap to preload)
     const tokens = getSection('tokens')
@@ -41,6 +40,11 @@ export function useDeckPreloader(pokemonId, phase) {
 
     // Background
     paths.push('/assets/optimized/background/background.webp')
+    paths.push('/assets/optimized/promptImage/pikachuInPokeball.webp')
+    paths.push('/assets/optimized/startScreen/pokemonStartScreen.webp')
+    paths.push('/assets/optimized/startScreen/startSelection.webp')
+    paths.push('/assets/optimized/startScreen/pokemonArenaTitle.webp')
+    for (const id of ['charizard', 'gengar', 'pikachu', 'umbreon']) paths.push(`/assets/optimized/pokemonSelectionScreen/${id}.webp`)
 
     // Inject <link rel="preload"> for each path not already injected
     const existing = new Set(injectedRef.current)

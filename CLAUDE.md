@@ -33,6 +33,13 @@ Two separate npm projects (no workspaces):
 
 **Assets** — `vite.config.js` sets `publicDir: '../public'`, so the root `public/assets/` (`cards.json`, `optimized/**` WebP images, `raw/**` sources) is served at `/assets/...`. `.claudeignore` excludes images, lockfiles and build output from Claude's view.
 
+## Online play (two humans)
+
+- `server.js` also runs a WebSocket at `/ws` (`ws` package, root dependency) and `GET /api/online` (availability). `src/online/Matchmaker.js` is the network-free logic (Quick Match queue, 4-letter room codes, referee, 60 s reconnect grace, forfeit); `src/online/wsServer.js` is the thin socket layer. Tests: `test/Matchmaker.test.js`, `test/Online.test.js`.
+- Design: an **action relay**. The server picks a seed and the seats; both browsers build the same `Game` with `seededRng(seed)` and apply the same actions, and the server runs a third copy as referee (illegal or out-of-turn actions are refused). Consequence: the engine must stay deterministic. Never use `Math.random`/`Date.now` inside actions; reshuffles use each `Deck`'s own seed (`Deck.random()`), which lives in the game state.
+- Client: `hooks/useOnline.js` (socket, lobby state, reconnect via a token in `sessionStorage`), `components/OnlineLobby.jsx`, `useGame(cardData, prompts, online)` (`startOnlineGame`, `applyRemote`). Your seat is `game.mySeat` (0 locally, 0 or 1 online): never hard-code seat 0/1 in the UI. No Undo online.
+- Test locally: `cd client && npm run build`, `PORT=3000 node server.js`, open two browser windows at `http://localhost:3000` (or run `npm run dev` too: it proxies `/ws` and `/api/online` to port 3000).
+
 ## LLM opponent setup
 
 - Copy `.env.example` to `.env` (git-ignored, project root) and set `OPENROUTER_API_KEY` (optionally `OPENROUTER_MODEL`, default `nvidia/nemotron-3.5-lightning:free`; `nvidia/nemotron-3.5-super-vl:free` then `openrouter/free` are always added as fallback models; reasoning is switched off because "thinking" models timed out). These have no `VITE_` prefix so they never reach the browser bundle.
