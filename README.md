@@ -20,4 +20,4 @@ This project is still in active development and being built using an AI coding a
 
 ## No Setup - Active Website Link
 
-- [Pokemon Arena! Web Game](https://pokemon-arena-k721.onrender.com)
+- [Pokemon Arena! Web Game](https://pokemon-arena-fen0.onrender.com/)
